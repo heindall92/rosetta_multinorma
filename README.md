@@ -92,7 +92,7 @@ Funciona en el navegador, sin servidor y sin conexión. Los datos del proyecto n
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core">
         <img src="docs/assets/stack/codeql.svg" height="48" alt="CodeQL"><br>
-        <sub><code>node:test 169 · Playwright 117 · axe-core 0 violaciones · CodeQL</code></sub>
+        <sub><code>node:test 169 · Playwright 119 · axe-core 0 violaciones · CodeQL</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -105,7 +105,7 @@ Funciona en el navegador, sin servidor y sin conexión. Los datos del proyecto n
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 2.16.0&nbsp;&nbsp;·&nbsp;&nbsp;catalogo: 2.15.1&nbsp;&nbsp;·&nbsp;&nbsp;CCN-STIC 825: abril 2026&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 286 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: GPLv2</code></td>
+      <td colspan="2"><code>version: 2.16.0&nbsp;&nbsp;·&nbsp;&nbsp;catalogo: 2.15.1&nbsp;&nbsp;·&nbsp;&nbsp;CCN-STIC 825: abril 2026&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 288 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: GPLv2</code></td>
     </tr>
   </tfoot>
 </table>
@@ -587,7 +587,7 @@ Las 28 obligaciones del Reglamento (UE) 2024/1689 que afectan a una organizació
 | Part-IS, RIA, CRA, DORA, RGPD, LATAM, CTEM-Nexus, perfil y marcos propios (`e2e-marcos.test.mjs`) | 19 | RGPD en el hospital (ficha con plazos, exclusión solo de la EIPD, CO-24 al quitar el ENS) y `window.__ROSETTA__` ausente sin automatización. Importación de la evidencia de CTEM-Nexus, CO-23, ficha del control, sobre de vuelta y persistencia. Caso de aviación (anillos solo del alcance, prefijo IS.I/IS.D.OR, matiz, sin exclusiones), perfil aplicado y motivo en el informe, asistente, marco propio hostil (prototype pollution, HTML, identificadores y controles inválidos), mapeo con sugerencias, persistencia, exportar e importar sin pérdidas, CSV con comillas y fórmulas, borrar y deshacer, 390 px y ficheros de ejemplo de `tests/fixtures`. |
 | Excel, CSP y fuentes (`e2e-excel.test.mjs`) | 17 | Por `file://` y por HTTP: CSP sin violaciones y bloqueando código inyectado, fuentes sin Google Fonts, importación de una SoA del ENS, exportación sin fórmulas, hoja del RGPD con sus 15 obligaciones, columna de refuerzos de la SoA del ENS e importación de refuerzos desde Excel y desde ENS Compliance Studio y rechazo de una librería manipulada. |
 | Exportaciones (`e2e-exportar.test.mjs`) | 4 | Con un perfil del CCN: resumen, SoA del ENS e informe; Las 108 exportaciones de los nueve casos en español e inglés: Excel sin fórmulas y con nombres de hoja válidos, Markdown con tablas regulares, CSV con BOM y sin inyección de fórmulas, sobre para CTEM-Nexus y proyecto JSON que vuelve a entrar idéntico; copia de seguridad que restaura todos los proyectos. Comprobado además fuera de la CI con openpyxl, LibreOffice Calc, html5lib y el esquema de `yrd-ecosistema`. |
-| Diseño (`e2e-diseno.test.mjs`) | 21 | Geometría de las matrices (cada celda bajo su cabecera, a 1440 y 390 px), dominios plegables, títulos sin cortar en móvil, un solo botón principal, tema antes de pintar, efectos de tema interrumpidos a mitad, buscador, ficheros soltados (válidos, rechazados y hostiles), calendario con teclado, `.ics` conforme a RFC 5545, casilla del plan y axe-core en las pantallas nuevas, en claro y oscuro. |
+| Diseño (`e2e-diseno.test.mjs`) | 23 | Geometría de las matrices (cada celda bajo su cabecera, a 1440 y 390 px), dominios plegables, títulos sin cortar y ninguna pantalla desbordada en móvil, un solo botón principal, tema antes de pintar, efectos de tema interrumpidos a mitad, buscador, ficheros soltados (válidos, rechazados y hostiles), calendario con teclado, `.ics` conforme a RFC 5545, casilla del plan y axe-core en las pantallas nuevas, en claro y oscuro. |
 | Accesibilidad (`a11y.test.mjs`) | 24 | Perfil del CCN en Alcance, ficha y asistente; axe-core (WCAG 2.2 A/AA) en 12 vistas y, aparte, en Exportar y en la ficha de un control con evidencia de CTEM-Nexus, en Alcance con el perfil, Part-IS y el editor de mapeo abierto, Resumen con cinco anillos, Requisitos de Part-IS la ficha de una medida con sus refuerzos desplegados, la rueda enfocada por teclado y el panel de acciones en bloque; claro y oscuro, 1440 y 390 px: cero violaciones. |
 
 La [integración continua](.github/workflows/ci.yml) ejecuta todo en cada *push* y *pull request*, comprueba que `dist/` está al día y audita dependencias cada lunes. [CodeQL](.github/workflows/codeql.yml) analiza el código en cada *push*.

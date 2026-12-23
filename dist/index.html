@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light" data-accent="azul">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3ni7anSk1fFZFL0ffDhXddEcFXoalNg4h6Wsc1VsN30=' 'sha256-auR7Fo0snQfdlDsEOv522MH1KERmzkXVMtFM8H3wwSk=' 'sha256-cht7sNE9SznUg2lbrAck1mDvrFuveYco0XtyCp7RwUY=' 'sha256-AuRTrvzBZMwC9AzRflgrHwbAG9CeKOELoCT64YXk/YY=' 'self' https://cdn.jsdelivr.net/npm/@e965/xlsx@0.20.3/dist/xlsx.full.min.js https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js; style-src 'sha256-Bp+GaMZeS4dFDQZktb+EAluytu98tYfx9nzVWwmgeTg='; style-src-attr 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3ni7anSk1fFZFL0ffDhXddEcFXoalNg4h6Wsc1VsN30=' 'sha256-auR7Fo0snQfdlDsEOv522MH1KERmzkXVMtFM8H3wwSk=' 'sha256-cht7sNE9SznUg2lbrAck1mDvrFuveYco0XtyCp7RwUY=' 'sha256-AuRTrvzBZMwC9AzRflgrHwbAG9CeKOELoCT64YXk/YY=' 'self' https://cdn.jsdelivr.net/npm/@e965/xlsx@0.20.3/dist/xlsx.full.min.js https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js; style-src 'sha256-htJArznUxT5LC52h9n6JNMS2YMkCkeq6lpr5srmEEUA='; style-src-attr 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e0337a'/%3E%3Cstop offset='1' stop-color='%236d3fd1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='20' cy='20' r='18' fill='url(%23g)'/%3E%3Ccircle cx='20' cy='20' r='7' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
@@ -548,7 +548,7 @@ select option { background: var(--bg); color: var(--ink); }
 .gbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), color-mix(in oklch, var(--accent) 50%, white)); border-radius: 999px; }
 
 /* ============ Mapa ============ */
-.dgrid { display: grid; grid-template-columns: minmax(168px, 1.3fr) repeat(var(--n), minmax(62px, 1fr)) 74px; gap: 5px; font-size: .82rem; }
+.dgrid { display: grid; grid-template-columns: minmax(200px, 1.3fr) repeat(var(--n), minmax(62px, 1fr)) 74px; gap: 5px; font-size: .82rem; }
 .dgrid > * { min-width: 0; }
 .dgrid .h { display: flex; align-items: center; justify-content: center; padding: 4px; }
 .dgrid .rh { display: flex; align-items: center; gap: 8px; padding: 0 6px; font-weight: 500; }
@@ -1057,9 +1057,17 @@ select option { background: var(--bg); color: var(--ink); }
 
 /* --- Matrices: tantas columnas como normas; si no caben, se desplazan con la primera columna fija --- */
 .mx-wrap { overflow-x: auto; padding: 2px; margin: -2px; border-radius: 12px; scrollbar-width: thin; }
-.mx-wrap > [role="table"] { min-width: max-content; }
+/* Ancho mínimo calculado: con max-content, los fr igualaban todas las columnas a la más ancha y diez normas no cabían */
+.mx-wrap > .dgrid { min-width: calc(279px + var(--n) * 69px); }
+.mx-wrap > .overlap { min-width: calc(96px + var(--n) * 63px); }
+@media (max-width: 900px) { .mx-wrap > .dgrid { min-width: calc(185px + var(--n) * 67px); } .mx-wrap > .overlap { min-width: calc(76px + var(--n) * 61px); } }
 .overlap .h, .dgrid .h { min-width: 0; padding: 4px 2px; }
-.overlap .h .fwt, .dgrid .h .fwt { max-width: 100%; }
+@media (max-width: 900px) { .help { grid-template-columns: minmax(0, 1fr); } }
+.help > * { min-width: 0; }
+.overlap .fwt, .dgrid .h .fwt { max-width: 100%; padding-inline: 6px; font-size: .68rem; letter-spacing: -.01em; }
+@media (max-width: 900px) { .overlap .h { padding-inline: 0; } .overlap .h .fwt { padding-inline: 3px; } }
+.overlap .fwt::before, .dgrid .h .fwt::before { display: none; } /* el fondo ya lleva el color; el punto se comía el nombre */
+.dgrid .rh span { white-space: normal; line-height: 1.2; }
 .overlap [role="row"] > :first-child, .dgrid [role="row"] > :first-child { position: sticky; left: 0; z-index: 1; border-radius: 8px; }
 .mx-wrap[data-l] [role="row"] > :first-child { background: var(--sticky); box-shadow: 6px 0 10px -8px rgb(0 0 0 / .5); }
 :root { --sticky: color-mix(in oklch, var(--bg) 60%, white); }

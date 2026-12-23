@@ -10,6 +10,7 @@
 - **Contraste** de las celdas más intensas de *Requisitos por dominio*: el texto usa siempre el color de tinta y el fondo no pasa del 46 %. En oscuro, con otra escala, axe lo marcaba.
 - **Ficha del proyecto:** guarda la lista completa de normas (hasta 40). El límite de 12 dejaba fuera las demás al recargar.
 - **Controles en móvil:** los títulos salían cortados y los botones de estado eran demasiado pequeños.
+- **Ayuda en móvil:** la Metodología ensanchaba la página al doble de la pantalla.
 - **Sin nombre en el perfil**, el avatar mostraba «··». Ahora es un icono.
 - **Destello claro** al abrir la aplicación con el tema oscuro: tema, acento, densidad e idioma se aplican antes de pintar.
 - **Textos** que hablaban de «las otras tres normas» y de siete casos (son nueve).
@@ -32,7 +33,7 @@
 
 ### Pruebas
 
-- Suite nueva `e2e-diseno.test.mjs` (21). Total: 169 de motor, catálogo y build, y 117 en navegador. `PW_CHROMIUM` permite usar un Chrome ya instalado.
+- Suite nueva `e2e-diseno.test.mjs` (23). Total: 169 de motor, catálogo y build, y 119 en navegador. `PW_CHROMIUM` permite usar un Chrome ya instalado.
 
 ## 2.15.1 · octubre de 2026
 

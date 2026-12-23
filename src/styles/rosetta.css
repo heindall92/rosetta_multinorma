@@ -520,7 +520,7 @@ select option { background: var(--bg); color: var(--ink); }
 .gbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), color-mix(in oklch, var(--accent) 50%, white)); border-radius: 999px; }
 
 /* ============ Mapa ============ */
-.dgrid { display: grid; grid-template-columns: minmax(168px, 1.3fr) repeat(var(--n), minmax(62px, 1fr)) 74px; gap: 5px; font-size: .82rem; }
+.dgrid { display: grid; grid-template-columns: minmax(200px, 1.3fr) repeat(var(--n), minmax(62px, 1fr)) 74px; gap: 5px; font-size: .82rem; }
 .dgrid > * { min-width: 0; }
 .dgrid .h { display: flex; align-items: center; justify-content: center; padding: 4px; }
 .dgrid .rh { display: flex; align-items: center; gap: 8px; padding: 0 6px; font-weight: 500; }
@@ -1029,9 +1029,17 @@ select option { background: var(--bg); color: var(--ink); }
 
 /* --- Matrices: tantas columnas como normas; si no caben, se desplazan con la primera columna fija --- */
 .mx-wrap { overflow-x: auto; padding: 2px; margin: -2px; border-radius: 12px; scrollbar-width: thin; }
-.mx-wrap > [role="table"] { min-width: max-content; }
+/* Ancho mínimo calculado: con max-content, los fr igualaban todas las columnas a la más ancha y diez normas no cabían */
+.mx-wrap > .dgrid { min-width: calc(279px + var(--n) * 69px); }
+.mx-wrap > .overlap { min-width: calc(96px + var(--n) * 63px); }
+@media (max-width: 900px) { .mx-wrap > .dgrid { min-width: calc(185px + var(--n) * 67px); } .mx-wrap > .overlap { min-width: calc(76px + var(--n) * 61px); } }
 .overlap .h, .dgrid .h { min-width: 0; padding: 4px 2px; }
-.overlap .h .fwt, .dgrid .h .fwt { max-width: 100%; }
+@media (max-width: 900px) { .help { grid-template-columns: minmax(0, 1fr); } }
+.help > * { min-width: 0; }
+.overlap .fwt, .dgrid .h .fwt { max-width: 100%; padding-inline: 6px; font-size: .68rem; letter-spacing: -.01em; }
+@media (max-width: 900px) { .overlap .h { padding-inline: 0; } .overlap .h .fwt { padding-inline: 3px; } }
+.overlap .fwt::before, .dgrid .h .fwt::before { display: none; } /* el fondo ya lleva el color; el punto se comía el nombre */
+.dgrid .rh span { white-space: normal; line-height: 1.2; }
 .overlap [role="row"] > :first-child, .dgrid [role="row"] > :first-child { position: sticky; left: 0; z-index: 1; border-radius: 8px; }
 .mx-wrap[data-l] [role="row"] > :first-child { background: var(--sticky); box-shadow: 6px 0 10px -8px rgb(0 0 0 / .5); }
 :root { --sticky: color-mix(in oklch, var(--bg) 60%, white); }

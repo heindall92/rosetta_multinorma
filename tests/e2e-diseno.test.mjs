@@ -56,6 +56,12 @@ for (const width of [1440, 390]) {
   }));
 }
 
+test('en escritorio, los diez grupos de normas caben sin desplazar la tabla', () => abre({ caso: 'techserv', vista: 'mapa' }, async (p) => {
+  await p.locator('#mapa-solo').evaluate((e) => e.click()); await p.waitForTimeout(100);
+  assert.equal(await p.locator('.dgrid [role="columnheader"]').count(), await p.evaluate(() => window.__ROSETTA__.FWV.length) + 1);
+  assert.ok(await p.locator('.dgrid').evaluate((e) => e.parentElement.scrollWidth <= e.parentElement.clientWidth + 1));
+}));
+
 test('correspondencias: los dominios se pliegan y el filtro abre lo que coincide', () => abre({ caso: 'techserv', vista: 'mapa' }, async (p) => {
   const filas = () => p.locator('.xw tbody tr:not(.dom)').count();
   const uno = await filas(); assert.ok(uno > 0 && uno < 30, `${uno} filas al entrar`);
@@ -73,6 +79,15 @@ test('móvil: los títulos de Controles se leen enteros y el estado se cambia co
   await p.evaluate(() => window.__ROSETTA__.go('normas'));
   assert.ok((await p.locator('.lens-row').boundingBox()).height < 140, 'las normas van en una tira, no apiladas');
   assert.ok(await p.locator('.lens-row').evaluate((e) => e.hasAttribute('data-r')), 'la tira indica que sigue');
+}));
+
+test('móvil: ninguna pantalla ni pestaña de la ayuda se desborda a lo ancho, y las normas de las matrices se leen enteras', () => abre({ width: 390, height: 844, caso: 'hospital' }, async (p) => {
+  const mide = (n) => p.evaluate((x) => (document.documentElement.scrollWidth > innerWidth ? [`${x}: ${document.documentElement.scrollWidth} px`] : []).concat([...document.querySelectorAll('.overlap .fwt-l, .dgrid .h .fwt-l')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => `${x}: «${e.textContent}» cortada`)), n);
+  const fallos = [];
+  for (const v of ['inicio', 'panel', 'traductor', 'controles', 'normas', 'brechas', 'plan', 'mapa', 'alcance', 'exportar', 'nuevo', 'perfil', 'ajustes']) { await p.evaluate((x) => { window.__ROSETTA__.ui.mapaSolo = false; window.__ROSETTA__.go(x); }, v); await p.waitForTimeout(60); fallos.push(...await mide(v)); }
+  await p.evaluate(() => { window.__ROSETTA__.ui.planTab = 'calendario'; window.__ROSETTA__.go('plan'); }); fallos.push(...await mide('calendario'));
+  for (const h of ['inicio', 'metodo', 'glosario', 'reglas', 'atajos', 'refs', 'acerca']) { await p.evaluate((x) => { window.__ROSETTA__.ui.helpTab = x; window.__ROSETTA__.go('ayuda'); }, h); await p.waitForTimeout(60); fallos.push(...await mide(`ayuda/${h}`)); }
+  assert.deepEqual(fallos, []);
 }));
 
 test('sin nombre, el avatar es un icono; con nombre, las iniciales', () => abre({}, async (p) => {
