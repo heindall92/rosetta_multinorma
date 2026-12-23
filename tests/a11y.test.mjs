@@ -14,7 +14,7 @@ const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.mi
 const VIEWS = ['inicio', 'ajustes', 'ayuda', 'panel', 'traductor', 'controles', 'normas', 'brechas', 'plan', 'mapa', 'alcance', 'exportar', 'ayuda:acerca'];
 
 let browser;
-before(async () => { browser = await chromium.launch({ headless: true }); });
+before(async () => { browser = await chromium.launch({ headless: true, executablePath: process.env.PW_CHROMIUM || undefined }); });
 after(async () => { await browser?.close(); });
 
 for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {

@@ -15,7 +15,7 @@ const VISTAS = [
   ['ayuda-light', 'ayuda', 'claro', null, 1440],
   ['mobile-panel-dark', 'panel', 'oscuro', 'hospital', 390], ['mobile-traductor-light', 'traductor', 'claro', 'techserv', 390]
 ];
-const b = await chromium.launch();
+const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined });
 async function abrir(w, tema) {
   const ctx = await b.newContext({ viewport: { width: w, height: w < 500 ? 844 : 900 }, deviceScaleFactor: w < 500 ? 2 : 1, locale: 'es-ES' });
   await ctx.addInitScript((tm) => { try { if (!localStorage.getItem('rosetta/v1/ws')) localStorage.setItem('rosetta/v1/ws', JSON.stringify({ settings: { tema: tm, acento: 'azul', lang: 'es', def: 2 }, onboarded: true })); } catch (e) { /* n/a */ } }, tema);
@@ -65,6 +65,13 @@ for (const [name, v, tema, caso, w] of VISTAS) {
   await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('.perfil-ccn').scrollIntoView({ block: 'center' }));
   await p.mouse.move(700, 450); await p.waitForTimeout(1200); await limpiar(p);
   await p.screenshot({ path: join(OUT, 'perfil-ccn-light.png') }); await ctx.close();
+}
+for (const [name, tema, caso, abre] of [['calendario-light', 'claro', 'hospital', 'cal'], ['buscador-dark', 'oscuro', 'techserv', 'pal']]) { // Calendario del plan y buscador (2.16.0)
+  const { ctx, p } = await abrir(1440, tema);
+  await p.evaluate(([c, a]) => { const R = window.__ROSETTA__; R.openCase(c); if (a === 'cal') R.ui.planTab = 'calendario'; else R.ws.recientes = ['req:ens:op.acc.6', 'uc:GOB-01', 'ir:brechas']; R.go(a === 'cal' ? 'plan' : 'panel'); }, [caso, abre]);
+  if (abre === 'pal') await p.keyboard.press('Control+k');
+  await p.mouse.move(1435, 300); await p.waitForTimeout(1600); await limpiar(p);
+  await p.screenshot({ path: join(OUT, `${name}.png`) }); await ctx.close();
 }
 { // RGPD y LOPDGDD en el hospital: vista de la norma y ficha de la EIPD (2.12.0)
   const { ctx, p } = await abrir(1440, 'claro');

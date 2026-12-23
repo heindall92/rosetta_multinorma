@@ -134,14 +134,16 @@ document.addEventListener('keydown', (ev) => {
   // Las casillas y los desplegables no tienen deshacer propio: Ctrl+Z deshace en Rosetta aunque tengan el foco
   const deshacerNativo = tg.tagName === 'TEXTAREA' || (tg.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'color', 'file', 'button'].includes(tg.type));
   if ((ev.ctrlKey || ev.metaKey) && !deshacerNativo && state && (ev.key.toLowerCase() === 'z' || ev.key.toLowerCase() === 'y')) { ev.preventDefault(); undo(ev.key.toLowerCase() === 'y' || ev.shiftKey); return; }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); ui.palette = !ui.palette; ui.paletteQ = ''; ui.paletteIdx = 0; renderPalette(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); if (ui.palette) { ui.palette = false; renderPalette(); } else abrePaleta(); return; }
   if (ui.palette) {
     const items = ui._pItems || [];
     if (ev.key === 'Escape') { ui.palette = false; renderPalette(); return; }
-    if (ev.key === 'Tab') { ev.preventDefault(); $('#pal-q').focus(); return; } // diálogo modal: el foco no sale de la paleta
+    if (ev.key === 'Tab') { const fs = [...document.querySelectorAll('#pal-q, #palette .pal-foot button')]; const j = fs.indexOf(document.activeElement); ev.preventDefault(); fs[(j + (ev.shiftKey ? -1 : 1) + fs.length) % fs.length].focus(); return; }
+    if (tg.id !== 'pal-q') return; // en las categorías, Intro y Espacio actúan sobre el botón // diálogo modal: el foco no sale de la paleta
     if (ev.key === 'ArrowDown') { ev.preventDefault(); ui.paletteIdx = Math.min(items.length - 1, ui.paletteIdx + 1); renderPalette(); return; }
     if (ev.key === 'ArrowUp') { ev.preventDefault(); ui.paletteIdx = Math.max(0, ui.paletteIdx - 1); renderPalette(); return; }
-    if (ev.key === 'Enter') { ev.preventDefault(); const it = items[ui.paletteIdx]; ui.palette = false; renderPalette(); if (it) it.act(); return; }
+    if (ev.key === 'Enter') { ev.preventDefault(); palRun(items[ui.paletteIdx]); return; }
+    if (ev.key === 'Delete' && items[ui.paletteIdx] && items[ui.paletteIdx].reciente) { ev.preventDefault(); ws.recientes = ws.recientes.filter((x) => x !== items[ui.paletteIdx].key); saveWs(); renderPalette(); return; }
     return;
   }
   if (tg.id === 'tr-q') { // buscador del Prisma: flechas, Intro y Escape
@@ -157,10 +159,11 @@ document.addEventListener('keydown', (ev) => {
     const nx = its[(i + (ev.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length]; if (nx) nx.focus(); return;
   }
   if (ev.key === 'Escape') { if (closeLayers()) ev.preventDefault(); return; }
+  if (tg.classList && tg.classList.contains('ag-d') && agTecla(ev, tg)) return;
   if (tg.closest && tg.closest('.wheel:not(.hero) .spoke') && wheelKey(ev, tg.closest('.spoke'))) return;
   if ((ev.key === 'Enter' || ev.key === ' ') && tg.getAttribute && tg.getAttribute('role') === 'button' && tg.dataset.act && tg.tagName !== 'BUTTON') { ev.preventDefault(); if (typeof tg.click === 'function') tg.click(); else tg.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; } // los <g> de SVG no tienen click()
   if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  if (ev.key === '/') { const q = $('#uc-q') || $('#tr-q') || $('#norma-q') || $('#mapa-q') || $('#help-q') || $('#glo-q'); ev.preventDefault(); if (q) q.focus(); else { ui.palette = true; ui.paletteQ = ''; renderPalette(); } return; }
+  if (ev.key === '/') { const q = $('#uc-q') || $('#tr-q') || $('#norma-q') || $('#mapa-q') || $('#help-q') || $('#glo-q'); ev.preventDefault(); if (q) q.focus(); else abrePaleta(); return; }
   if (ev.key === '?') { ui.helpTab = 'atajos'; go('ayuda'); return; }
   if (ev.key === '[') { ev.preventDefault(); toggleRail(); return; }
   if (ev.key.toLowerCase() === 'g') { gPending = true; setTimeout(() => { gPending = false; }, 900); return; }
@@ -202,7 +205,7 @@ document.addEventListener('mouseover', (ev) => {
   tp.style.left = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left + r.width / 2 - tw / 2)) + 'px';
   const above = r.top - tp.offsetHeight - 8; tp.style.top = (above < 8 ? r.bottom + 8 : above) + 'px';
 });
-document.addEventListener('scroll', () => { tipEl().hidden = true; }, true);
+document.addEventListener('scroll', (ev) => { tipEl().hidden = true; if (ev.target.nodeType === 1) { if (ev.target.matches(TIRAS)) bordes(ev.target); else if (ev.target.id === 'pal-list') palLamina(false); } }, true);
 
 /* ---------- Arrastrar y soltar en el tablero del plan ---------- */
 let dragKey = null;
@@ -229,17 +232,15 @@ document.addEventListener('click', (ev) => {
     case 'sheet-close': ui.sheet = false; render(); break;
     case 'lang': setLang(el.dataset.v); ui.pop = null; renderPop(); break;
     case 'toggle-theme': {
-      const dark = !isDark(); ws.settings.tema = dark ? 'oscuro' : 'claro'; saveWs(); applyTheme();
-      document.querySelectorAll('.theme-sw').forEach((b) => { b.classList.toggle('dark', dark); b.setAttribute('aria-checked', String(dark)); });
-      setTimeout(render, 320); break;
+      switchTheme(!isDark()); break;
     }
     case 'accent': if (ACCENTS.includes(el.dataset.v)) { ws.settings.acento = el.dataset.v; saveWs(); applyTheme(); render(); } break;
-    case 'set': { const k = el.dataset.k; const allowed = { tema: ['sistema', 'claro', 'oscuro'], densidad: ['comoda', 'compacta'] }; if (allowed[k] && allowed[k].includes(el.dataset.v)) { ws.settings[k] = el.dataset.v; saveWs(); applyTheme(); render(); } break; }
+    case 'set': { const k = el.dataset.k; const allowed = { tema: ['sistema', 'claro', 'oscuro'], densidad: ['comoda', 'compacta'], fx: FX_KINDS }; if (allowed[k] && allowed[k].includes(el.dataset.v)) { if (k === 'tema' && el.dataset.v !== 'sistema' && (el.dataset.v === 'oscuro') !== isDark()) { switchTheme(el.dataset.v === 'oscuro'); break; } ws.settings[k] = el.dataset.v; saveWs(); applyTheme(); render(); } break; }
     case 'set-color': if (COLOR_IDS.includes(el.dataset.c)) { ws.profile.color = el.dataset.c; saveWs(); render(); } break;
     case 'rail-toggle': toggleRail(); break;
-    case 'palette': ui.palette = true; ui.paletteQ = ''; ui.paletteIdx = 0; renderPalette(); break;
+    case 'palette': abrePaleta(); break;
     case 'pal-close': ui.palette = false; renderPalette(); break;
-    case 'pal-run': { const it = (ui._pItems || [])[i]; ui.palette = false; renderPalette(); if (it) it.act(); break; }
+    case 'pal-run': palRun((ui._pItems || [])[i]); break;
     case 'help-tab': ui.helpTab = el.dataset.tab; render(); break;
     case 'help-topic': { const g = document.getElementById('help-' + el.dataset.id); if (g) { g.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const d = g.querySelector('details'); if (d) { d.open = true; d.querySelector('summary').focus({ preventScroll: true }); } } break; }
     case 'scroll-casos': ev.preventDefault(); { const c = $('#casos'); if (c) c.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); else { ws.settings.mostrarCasos = true; saveWs(); render(); const c2 = $('#casos'); if (c2) c2.scrollIntoView({ block: 'start' }); } } break;
@@ -251,7 +252,6 @@ document.addEventListener('click', (ev) => {
     case 'ask': ui.confirm = el.dataset.what; render(); break;
     case 'perfil-aplicar': if (state) { perfilAplicar(state, FW); state.perfil.confirmado = today(); syncNis2(state); commit(t('tPerfil')); } break;
     case 'wz-perfil-aplicar': if (ui.wizard) { perfilAplicar(ui.wizard, FW_BASE); ui.wizard.error = ''; render(); toast(t('tPerfil')); } break;
-    case 'mp-import': if (state) pickFile('.json,.csv,application/json,text/csv', mpImport); break;
     case 'mp-tpl-json': saveFile(LANG() === 'en' ? 'rosetta_framework_template.json' : 'plantilla_marco_rosetta.json', JSON.stringify(mpPlantilla(), null, 2)); break;
     case 'mp-tpl-csv': saveFile(LANG() === 'en' ? 'rosetta_framework_template.csv' : 'plantilla_marco_rosetta.csv', mpPlantillaCsv()); break;
     case 'mp-open': ui.mpOpen = ui.mpOpen === el.dataset.fw ? null : el.dataset.fw; ui.mpAll = false; render(); break;
@@ -266,11 +266,13 @@ document.addEventListener('click', (ev) => {
     case 'ob-save': ws.profileDone = true; saveWs(); render(); toast(ws.profile.nombre ? t('tHi', ws.profile.nombre.split(' ')[0]) : t('tProfile')); break;
     case 'ob-skip': ws.profileDone = true; saveWs(); render(); break;
     case 'backup': backup(); break;
-    case 'restore': case 'import-json': pickFile('.json,application/json', (f) => checkSize(f, LIM.fileJson, t('fileIs')) && readText(f, importProyecto)); break;
-    case 'import-ens': ui.pop = null; renderPop(); pickFile('.xlsx,.json,application/json', (f) => importEns(f, 'nuevo')); break;
-    case 'import-ens-into': pickFile('.xlsx,.json,application/json', (f) => importEns(f, 'actual')); break;
+    /* importaciones: el botón abre el selector y sigue el mismo camino que soltar el fichero (06b-soltar.js) */
+    case 'mp-import': case 'restore': case 'import-json': case 'import-any': case 'import-ens': case 'import-ens-into': case 'wz-ens-file': case 'import-ctem': {
+      if (ui.pop) { ui.pop = null; renderPop(); }
+      const k = act === 'import-json' ? 'copia' : Object.keys(DZ).find((x) => DZ[x].act === act); if (k === 'marco' && !state) break;
+      pickFile(dzAccept(k), (f) => recibir(k, f)); break;
+    }
     /* asistente */
-    case 'wz-ens-file': pickFile('.xlsx,.json,application/json', (f) => importEns(f, 'wizard')); break;
     case 'wz-back': ui.wizard.step--; ui.wizard.error = ''; render(); break;
     case 'wz-next': { const w = ui.wizard;
       if (w.step === 1 && (blank(w.organizacion) || blank(w.descripcion))) { w.error = t('errOrg'); render(); break; }
@@ -302,6 +304,18 @@ document.addEventListener('click', (ev) => {
     case 'plan-start': { const id = el.dataset.id; if (!UC_IDS.has(id)) break; const a = plan.find((x) => x.key === id); state.acciones[id] = { estado: 'En curso', responsable: a ? a.responsable : '', fecha: a ? a.fecha : '', nota: '', ...(state.acciones[id] || {}), estado: 'En curso' }; commit(t('tStarted', id)); openInsp('uc', id); break; }
     case 'plan-move': { const a = plan.find((x) => x.key === el.dataset.key); if (!a) break; const li = LANES.indexOf(laneOf(a)) + (el.dataset.dir === '1' ? 1 : -1); if (li >= 0 && li < LANES.length) moveAction(a.key, LANES[li]); break; }
     case 'plan-all': ui.planAll = true; render(); break;
+    case 'plan-tab': ui.planTab = el.dataset.v === 'calendario' ? 'calendario' : 'tablero'; render(); break;
+    case 'plan-done': { const a = plan.find((x) => x.key === el.dataset.key); if (a) moveAction(a.key, laneOf(a) === 'Hecha' ? 'En curso' : 'Hecha'); break; }
+    case 'ag-mes': agMes(el.dataset.dir === '1' ? 1 : -1); break;
+    case 'ag-hoy': ui.agDir = 0; ui.agMes = today().slice(0, 7); ui.agDia = null; render(); break;
+    case 'ag-dia': ui.agDia = ui.agDia === el.dataset.v ? null : dateOk(el.dataset.v) || null; ui.agMes = el.dataset.v.slice(0, 7); render(); break;
+    case 'ag-mas': ui.agMas = el.dataset.v; render(); break;
+    case 'ag-clear': ui.agDia = null; render(); break;
+    case 'mapa-dom': ui.mapaDom[el.dataset.id] = !ui.mapaDom[el.dataset.id]; render(); break;
+    case 'mapa-todo': { const abrir = CAT.domains.some((d) => !ui.mapaDom[d.id]); for (const d of CAT.domains) ui.mapaDom[d.id] = abrir; render(); break; }
+    case 'pal-cat': ui.paletteCat = el.dataset.v; ui.paletteIdx = 0; renderPalette(); $('#pal-q').focus(); break;
+    case 'pal-clear': ui._palPrev = ws.recientes; ws.recientes = []; ui.paletteIdx = 0; saveWs(); renderPalette(); $('#pal-q').focus(); break;
+    case 'pal-restore': ws.recientes = ui._palPrev || []; ui._palPrev = null; saveWs(); renderPalette(); $('#pal-q').focus(); break;
     case 'undo': undo(); break;
     /* exportaciones */
     case 'bulk-apply': { // acciones en bloque sobre los controles visibles en Controles; un único paso de deshacer
@@ -315,9 +329,9 @@ document.addEventListener('click', (ev) => {
     case 'export-md': saveFile(fname('report', 'md'), informeMd()); break;
     case 'export-plan': saveFile(fname('plan', 'csv'), planCsv()); break;
     case 'export-ctl': saveFile(fname('ctl', 'csv'), ctlCsv()); break;
+    case 'export-ics': { const x = planIcs(); if (x) saveFile(fname('cal', 'ics'), x); else toast(t('ag.icsNone')); break; }
     case 'export-json': saveFile(fname('proj', 'json'), JSON.stringify(state, null, 1)); break;
     case 'export-ctem': exportCtem(); break;
-    case 'import-ctem': pickFile('.json,application/json', (f) => checkSize(f, LIM.fileJson, t('fileIs')) && readText(f, (txt) => { let o = null; try { o = safeParse(txt); } catch (e) { /* no es JSON */ } if (o) importCtem(o); else toast(t('tNotCtem'), 'error'); })); break;
     case 'ctem-clear': delete state.ctem; commit(t('tCtemOut')); break;
     default: break;
   }
@@ -342,9 +356,9 @@ document.addEventListener('focusout', (ev) => { const d = document.getElementByI
 
 /* Redibujar los haces del Prisma y recolocar menús al cambiar el tamaño */
 let rzT = null;
-window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { applyRail(); $('#dock').innerHTML = renderDock(); if (ui.view === 'traductor') drawBeams(); if (ui.pop) renderPop(); }, 120); });
+window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { applyRail(); $('#dock').innerHTML = renderDock(); medir(); if (ui.view === 'traductor') drawBeams(); if (ui.pop) renderPop(); }, 120); });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (ws.settings.tema === 'sistema') render(); }); } catch (e) { /* n/a */ }
-try { document.fonts && document.fonts.ready.then(() => { if (ui.view === 'traductor') drawBeams(); }); } catch (e) { /* n/a */ }
+try { document.fonts && document.fonts.ready.then(() => { medir(); if (ui.view === 'traductor') drawBeams(); }); } catch (e) { /* n/a */ }
 
 /* ---------- Arranque ---------- */
 ws = sanitizeWs(store.get(WS_KEY));

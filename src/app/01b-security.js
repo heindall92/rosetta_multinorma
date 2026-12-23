@@ -174,9 +174,10 @@ function sanitizeWs(raw) {
   return {
     profile: { nombre: s(pr.nombre, 120), rol: s(pr.rol, 80), organizacion: s(pr.organizacion, 160), email: s(pr.email, 160), color: oneOf(pr.color, COLOR_IDS, 'rosa') },
     settings: { tema: oneOf(se.tema, ['sistema', 'claro', 'oscuro'], 'claro'), acento: oneOf(se.acento, ACCENTS, 'azul'), densidad: oneOf(se.densidad, ['comoda', 'compacta'], 'comoda'), lang: oneOf(se.lang, ['es', 'en'], 'es'),
-      reglasOff: arr(se.reglasOff, 40).filter((x) => E.REGLAS.some((rr) => rr[0] === x)), mostrarCasos: se.mostrarCasos !== false, mostrarRelaciones: se.mostrarRelaciones !== false, railMin: se.railMin === true, def: 2 },
+      reglasOff: arr(se.reglasOff, 40).filter((x) => E.REGLAS.some((rr) => rr[0] === x)), mostrarCasos: se.mostrarCasos !== false, mostrarRelaciones: se.mostrarRelaciones !== false, railMin: se.railMin === true, fx: oneOf(se.fx, ['drop', 'rain', 'fade'], 'drop'), def: 2 },
+    recientes: arr(r.recientes, 8).filter((x) => typeof x === 'string' && x.length < 90 && /^(uc|req|ir|caso):\S/.test(x)),
     projects: arr(r.projects, 300).filter((p) => isObj(p) && PROJ_ID.test(String(p.id))).map((p) => ({ id: p.id, kind: oneOf(p.kind, ['own', 'demo'], 'own'), caseId: CASE_IDS.includes(p.caseId) ? p.caseId : undefined,
-      nombre: s(p.nombre, 200), organizacion: s(p.organizacion, 200), created: s(p.created, 40), updated: s(p.updated, 40), normas: arr(p.normas, 12).filter((f) => FW_BASE.includes(f) || /^mp-[a-z0-9-]{1,30}$/.test(f)),
+      nombre: s(p.nombre, 200), organizacion: s(p.organizacion, 200), created: s(p.created, 40), updated: s(p.updated, 40), normas: arr(p.normas, 40).filter((f) => FW_BASE.includes(f) || /^mp-[a-z0-9-]{1,30}$/.test(f)),
       grado: p.grado === undefined ? undefined : num(p.grado, 0, 1, 0), brechas: Math.round(num(p.brechas, 0, 9999, 0)) })),
     activeId: PROJ_ID.test(String(r.activeId)) ? r.activeId : null, onboarded: r.onboarded === true, profileDone: r.profileDone === true
   };

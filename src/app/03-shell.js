@@ -7,7 +7,7 @@ const stPill = (st) => `<span class="pill ${esc(st)}">${icon(ST_IC[st], 13)}${es
 const sevPill = (sv) => `<span class="pill ${sv === 'Alta' ? 'crit' : sv === 'Media' ? 'warn' : 'accent'}">${esc(t('sev.' + sv))}</span>`;
 const entPill = (x) => `<span class="pill ent ${esc(x)}">${esc(t('ent.' + x))}</span>`;
 const opt = (v, label, sel) => `<option value="${esc(v)}"${String(sel) === String(v) ? ' selected' : ''}>${esc(label ?? v)}</option>`;
-const avatar = (size = 32) => `<span class="avatar c-${esc(ws.profile.color || 'rosa')}" style="--s:${size}px">${esc(initials(ws.profile.nombre))}</span>`;
+const avatar = (size = 32) => `<span class="avatar c-${esc(ws.profile.color || 'rosa')}" style="--s:${size}px">${ws.profile.nombre ? esc(initials(ws.profile.nombre)) : icon('user', Math.round(size * 0.52))}</span>`;
 const ucChip = (id) => `<button type="button" class="uc" data-act="insp-uc" data-id="${esc(id)}" data-tip="${esc(cT(id))}">${esc(id)}</button>`;
 /* Origen de una equivalencia ENS ↔ ISO/IEC 27001: la pareja de la CCN-STIC 825 o criterio propio de Rosetta */
 const esParCcn = (f, g) => (f === 'ens' && g === 'iso27001') || (f === 'iso27001' && g === 'ens');
@@ -50,9 +50,10 @@ const GLOBAL_VIEWS = ['inicio', 'nuevo', 'perfil', 'ajustes', 'ayuda'];
 const NAV = [['panel', 'orbit'], ['traductor', 'waypoints'], ['controles', 'layers'], ['normas', 'file-check'], ['brechas', 'shield-alert'], ['plan', 'square-kanban'], ['mapa', 'grid-3x3'], ['alcance', 'compass'], ['exportar', 'download']];
 function go(view) {
   if (ui._tT) { clearTimeout(ui._tT); ui._tT = null; if (state) { recompute(); undoMark('texto'); saveProject(); } } // aplica lo que se estaba escribiendo antes de cambiar de vista
-  ui.view = view; ui.railOpen = false; ui.pop = null; ui.sheet = false; ui.confirm = null; ui.trOpen = false; ui.wAnim = true;
+  ui.view = view; ui.railOpen = false; ui.pop = null; ui.sheet = false; ui.confirm = null; ui.trOpen = false; ui.wAnim = true; ui.dz = null;
   try { history.replaceState(null, '', '#' + view); } catch (e) { /* entorno aislado */ }
   render(); window.scrollTo({ top: 0 });
+  document.querySelectorAll('#view :is(.chipset, .lens-row) [aria-pressed="true"]').forEach((b) => { const c = b.parentElement; if (c.scrollWidth > c.clientWidth) c.scrollLeft = b.offsetLeft - (c.clientWidth - b.offsetWidth) / 2; }); // lo elegido, a la vista
   const v = $('#view'); if (v) v.focus({ preventScroll: true });
 }
 /* Clave estable del elemento con foco (para recuperarlo tras redibujar con innerHTML aunque no tenga id) */
@@ -109,6 +110,7 @@ function render() {
   const vk = `${ui.view}|${state ? state.caseId || ws.activeId : ''}|${LANG()}`;
   if (vk === _lastView) morph($('#view'), html); else { $('#view').innerHTML = html; _lastView = vk; } // al cambiar de vista, redibujado completo (animaciones de entrada)
   renderInsp(); renderPop(); renderSheet(); renderPalette();
+  medir();
   if (ui.view === 'traductor') requestAnimationFrame(drawBeams);
   if (active) { const el = document.getElementById(active); if (el) { el.focus({ preventScroll: true }); if (sel) { try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { /* n/a */ } } } }
   else if (fKey && !(fScope === 'insp' && $('#insp').hidden) && (!document.activeElement || document.activeElement === document.body)) restoreFocus(fKey, fScope ? $('#' + fScope) : null);
@@ -200,29 +202,87 @@ function renderPop() {
 }
 function demoBanner() {
   const p = activeMeta();
-  return `<div class="glass pane row spread demo-bar" style="padding:12px 16px"><div class="row">${icon('info', 18)}<span class="small"><b class="demo-long">${esc(t('demo'))}</b><b class="demo-short">${esc(t('demoShort'))}</b> <span class="demo-txt">${esc(t('demoTxt'))}</span></span></div>
-    <div class="row"><button type="button" class="btn sm ghost" data-act="reset-case" data-case="${esc(p.caseId)}">${icon('rotate-ccw', 15)}${esc(t('reset'))}</button><button type="button" class="btn sm primary" data-act="nav" data-view="nuevo">${esc(t('startMine'))}${icon('arrow-right', 15)}</button></div></div>`;
+  return `<div class="row spread demo-bar"><div class="row">${icon('info', 18)}<span class="small"><b class="demo-long">${esc(t('demo'))}</b><b class="demo-short">${esc(t('demoShort'))}</b> <span class="demo-txt">${esc(t('demoTxt'))}</span></span></div>
+    <div class="row"><button type="button" class="btn sm ghost" data-act="reset-case" data-case="${esc(p.caseId)}">${icon('rotate-ccw', 15)}${esc(t('reset'))}</button><button type="button" class="btn sm" data-act="nav" data-view="nuevo">${esc(t('startMine'))}${icon('arrow-right', 15)}</button></div></div>`;
 }
 
-/* ---------- Paleta de comandos ---------- */
+/* ---------- Tiras desplazables y pestañas ---------- */
+/* Una fila de filtros o de normas que no cabe se difumina por el lado donde sigue (data-l / data-r; ver rosetta.css) */
+const TIRAS = '.chipset, .lens-row, .scroll-x, .help-nav';
+function bordes(el) {
+  const max = el.scrollWidth - el.clientWidth;
+  el.toggleAttribute('data-l', max > 2 && el.scrollLeft > 2); el.toggleAttribute('data-r', max > 2 && el.scrollLeft < max - 2);
+}
+/* Pestañas líquidas. Adapted from Pin UI (MIT, © Rachit Thakur, github.com/shadcn-labs/Pin-UI): Liquid Tabs. La pastilla
+ * se estira hasta la pestaña nueva y recoge la cola. Se recorta con clip-path: no cambia la maquetación. */
+const _lt = {};
+function ltabs(name, items, cur, act, label) {
+  return `<div class="ltabs" role="group" aria-label="${esc(label)}" data-lt="${name}"><span class="lt-pill" aria-hidden="true"${_lt[name] ? ` style="clip-path:${_lt[name].clip}"` : ''}></span>${items.map(([v, l, ic]) => `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${v === cur}">${ic ? icon(ic, 15) : ''}${esc(l)}</button>`).join('')}</div>`;
+}
+function medir() {
+  document.querySelectorAll(TIRAS).forEach(bordes);
+  document.querySelectorAll('.ltabs').forEach((el) => {
+    const b = el.querySelector('[aria-pressed="true"]'); const pill = el.querySelector('.lt-pill'); if (!b || !b.offsetWidth) return;
+    const W = el.clientWidth; const l = b.offsetLeft - pill.offsetLeft, r = W - pill.offsetLeft * 2 - l - b.offsetWidth;
+    const clip = (a, z) => `inset(0px ${z.toFixed(1)}px 0px ${a.toFixed(1)}px round 999px)`; const k = el.dataset.lt; const prev = _lt[k];
+    _lt[k] = { l, r, W, clip: clip(l, r) }; pill.style.clipPath = _lt[k].clip;
+    if (prev && prev.W === W && prev.l !== l && !reduceMotion()) pill.animate([{ clipPath: prev.clip }, { clipPath: clip(Math.min(prev.l, l), Math.min(prev.r, r)), offset: 0.42 }, { clipPath: _lt[k].clip }], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+  });
+}
+
+/* ---------- Buscador (Ctrl + K) ----------
+ * Adapted from Pin UI (MIT, © Rachit Thakur, github.com/shadcn-labs/Pin-UI): Search Card. De ahí vienen los recientes con
+ * «Borrar» y «Restaurar», las categorías y la lámina que se desliza bajo la fila activa. La tarjeta nace desde la píldora
+ * de búsqueda. Teclado: ↑ ↓ para moverse, Intro para abrir, Supr para quitar un reciente y Esc para cerrar. */
+const PAL_CATS = [['todo', 'search'], ['ir', 'compass'], ['ctl', 'layers'], ['req', 'file-check'], ['casos', 'book-open']];
+const PAL_REC = 6;
+/* Sin proyecto abierto, un control o un requisito lleva a su vista, que explica cómo empezar */
+const palReq = (f, r) => ({ cat: 'req', key: `req:${f}:${r.id}`, grupo: fwLbl(f), label: `${reqCode(f, r.id)} · ${rT(f, r.id)}`, ic: 'file-check', act: () => (state ? openInsp('req', r.id, f) : go('normas')), hint: state ? t('cov.' + reqRow(f, r.id).estado) : '' });
+const palUc = (c) => ({ cat: 'ctl', key: `uc:${c.id}`, grupo: t('nav.controles'), label: `${c.id} · ${cT(c.id)}`, ic: 'layers', act: () => (state ? openInsp('uc', c.id) : go('controles')), hint: state ? t('est.' + calc.controles[c.id].estado) : '' });
+const palCaso = (c) => ({ cat: 'casos', key: `caso:${c.id}`, grupo: t('cases'), label: c.titulo, ic: caseIcon(c.id), act: () => openCase(c.id) });
+const palIr = ([v, ic]) => ({ cat: 'ir', key: `ir:${v}`, grupo: t('go'), label: t('nav.' + v), ic, act: () => go(v) });
+const PAL_VISTAS = [['inicio', 'house'], ...NAV, ['ayuda', 'circle-question-mark'], ['ajustes', 'sliders-horizontal'], ['perfil', 'user'], ['nuevo', 'plus']];
+/** Un reciente guardado («req:ens:op.acc.6») vuelve a ser un resultado, o null si ya no existe en este proyecto */
+function palDeClave(key) {
+  const [k, ...r] = key.split(':'); const id = r.join(':'); let x = null;
+  if (k === 'uc' && IX.ucMap[id]) x = palUc(IX.ucMap[id]);
+  else if (k === 'req') { const f = r[0], rid = r.slice(1).join(':'); if (FW.includes(f) && has(IX.req[f], rid)) x = palReq(f, IX.req[f][rid]); }
+  else if (k === 'caso') { const c = D.casos.find((y) => y.id === id); if (c) x = palCaso(c); }
+  else if (k === 'ir') { const v = PAL_VISTAS.find((y) => y[0] === id); if (v && (state || !PROJECT_VIEWS.includes(id))) x = palIr(v); }
+  return x;
+}
 function paletteItems() {
-  const q = ui.paletteQ.trim();
+  const q = ui.paletteQ.trim(); const cat = ui.paletteCat; const en = (c) => cat === 'todo' || cat === c;
   const items = [];
-  for (const [v, ic] of [['inicio', 'house'], ...NAV, ['ayuda', 'circle-question-mark'], ['ajustes', 'sliders-horizontal'], ['perfil', 'user'], ['nuevo', 'plus']]) if (state || !PROJECT_VIEWS.includes(v)) items.push({ grupo: t('go'), label: t('nav.' + v), ic, act: () => go(v) });
-  if (state) {
-    items.push({ grupo: '⌘', label: t('exp')[0][1], ic: 'file-spreadsheet', act: () => exportXlsx() });
-    items.push({ grupo: '⌘', label: t('exp')[1][1], ic: 'file-text', act: () => saveFile(`${slug()}_${LANG() === 'en' ? 'multi_framework_report' : 'informe_multinorma'}_${today()}.md`, informeMd()) });
+  if (!q && cat === 'todo') for (const k of ws.recientes) { const x = palDeClave(k); if (x && items.length < PAL_REC) items.push({ ...x, grupo: t('palRecent'), reciente: true }); }
+  if (en('ir')) {
+    for (const v of PAL_VISTAS) if (state || !PROJECT_VIEWS.includes(v[0])) items.push(palIr(v));
+    const cmd = (label, ic, act) => items.push({ cat: 'ir', grupo: '⌘', label, ic, act });
+    if (state) {
+      cmd(t('exp')[0][1], 'file-spreadsheet', () => exportXlsx());
+      cmd(t('exp')[1][1], 'file-text', () => saveFile(fname('report', 'md'), informeMd()));
+    }
+    cmd(t('toTheme', isDark()), 'moon', () => switchTheme(!isDark()));
+    cmd(LANG() === 'es' ? 'Switch to English' : 'Cambiar a español', 'languages', () => setLang(LANG() === 'es' ? 'en' : 'es'));
   }
-  items.push({ grupo: '⌘', label: t('toTheme', isDark()), ic: 'moon', act: () => { ws.settings.tema = isDark() ? 'claro' : 'oscuro'; saveWs(); applyTheme(); render(); } });
-  items.push({ grupo: '⌘', label: LANG() === 'es' ? 'Switch to English' : 'Cambiar a español', ic: 'languages', act: () => setLang(LANG() === 'es' ? 'en' : 'es') });
-  for (const c of D.casos) items.push({ grupo: t('cases'), label: c.titulo, ic: caseIcon(c.id), act: () => openCase(c.id) });
-  if (q) {
-    for (const f of FWV) for (const r of CAT.frameworks[f].reqs) items.push({ grupo: fwLbl(f), label: `${reqCode(f, r.id)} · ${rT(f, r.id)}`, ic: 'file-check', act: () => openInsp('req', r.id, f), hint: state ? t('cov.' + calc.req[f].find((x) => x.id === r.id).estado) : '' });
-    for (const c of CAT.controls) items.push({ grupo: t('nav.controles'), label: `${c.id} · ${cT(c.id)}`, ic: 'layers', act: () => openInsp('uc', c.id), hint: state ? t('est.' + calc.controles[c.id].estado) : '' });
-  }
-  const norm = (x) => String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const nq = norm(q);
-  return (q ? items.filter((it) => norm(it.label).includes(nq) || norm(it.grupo).includes(nq)) : items).slice(0, 60);
+  if (en('casos')) for (const c of D.casos) items.push(palCaso(c));
+  if (en('req') && (q || cat === 'req')) for (const f of FWV) for (const r of CAT.frameworks[f].reqs) items.push(palReq(f, r));
+  if (en('ctl') && (q || cat === 'ctl')) for (const c of CAT.controls) items.push(palUc(c));
+  const nq = normTxt(q);
+  return (q ? items.filter((it) => normTxt(it.label).includes(nq) || normTxt(it.grupo).includes(nq)) : items).slice(0, 60);
+}
+function abrePaleta() { ui.palette = true; ui.paletteQ = ''; ui.paletteIdx = 0; ui.paletteCat = 'todo'; ui._palPrev = null; renderPalette(); }
+function palRun(it) {
+  ui.palette = false; renderPalette(); if (!it) return;
+  if (it.key) { ws.recientes = [it.key, ...ws.recientes.filter((x) => x !== it.key)].slice(0, 8); saveWs(); }
+  it.act();
+}
+/* La lámina acompaña a la fila activa: se desliza al moverse con las flechas y va pegada al desplazar la lista */
+function palLamina(anima = true) {
+  const sh = $('.pal-sheet'), on = $('#pal-' + ui.paletteIdx), l = $('#pal-list'); if (!sh) return;
+  if (!on) { sh.style.opacity = 0; return; }
+  sh.style.transition = anima && sh.style.opacity === '1' ? '' : 'none';
+  sh.style.opacity = 1; sh.style.height = on.offsetHeight + 'px'; sh.style.transform = `translateY(${on.offsetTop - l.scrollTop}px)`;
 }
 function renderPalette() {
   const host = $('#palette');
@@ -232,13 +292,24 @@ function renderPalette() {
   let last = ''; let html = '';
   items.forEach((it, i) => {
     if (it.grupo !== last) { html += `<div class="pal-g">${esc(it.grupo)}</div>`; last = it.grupo; }
-    html += `<button type="button" class="pal-i${i === ui.paletteIdx ? ' on' : ''}" data-act="pal-run" data-i="${i}" id="pal-${i}" role="option" aria-selected="${i === ui.paletteIdx}" tabindex="-1">${icon(it.ic, 16)}<span>${esc(it.label)}</span>${it.hint ? `<small>${esc(it.hint)}</small>` : ''}</button>`;
+    html += `<button type="button" class="pal-i${i === ui.paletteIdx ? ' on' : ''}" data-act="pal-run" data-i="${i}" id="pal-${i}" role="option" aria-selected="${i === ui.paletteIdx}" tabindex="-1">${icon(it.reciente ? 'history' : it.ic, 16)}<span>${esc(it.label)}</span>${it.hint ? `<small>${esc(it.hint)}</small>` : ''}</button>`;
   });
   const wasOpen = !host.hidden; host.hidden = false;
-  if (!wasOpen || !$('#pal-q')) host.innerHTML = `<div class="overlay" data-act="pal-close"></div><div class="palette" role="dialog" aria-modal="true" aria-label="${esc(t('search'))}"><div class="pal-in">${icon('search', 18)}<input id="pal-q" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="${esc(t('search'))}" placeholder="${esc(t('searchPh'))}" value="${esc(ui.paletteQ)}" autocomplete="off"><kbd>Esc</kbd></div><div class="pal-list" id="pal-list" role="listbox" aria-label="${esc(t('search'))}"></div></div>`;
-  $('#pal-list').innerHTML = html || `<div class="pal-e">${esc(t('noResults'))}</div>`;
+  if (!wasOpen || !$('#pal-q')) {
+    host.innerHTML = `<div class="overlay" data-act="pal-close"></div><div class="palette" role="dialog" aria-modal="true" aria-label="${esc(t('search'))}"><div class="pal-in">${icon('search', 18)}<input id="pal-q" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="${esc(t('search'))}" placeholder="${esc(t('searchPh'))}" value="${esc(ui.paletteQ)}" autocomplete="off"><button type="button" class="pal-x" data-act="pal-close" tabindex="-1" aria-label="${esc(t('close'))}"><kbd>Esc</kbd></button></div>
+      <div class="pal-wrap"><span class="pal-sheet" aria-hidden="true"></span><div class="pal-list" id="pal-list" role="listbox" aria-label="${esc(t('search'))}"></div></div><div class="pal-foot"></div></div>`;
+    const pill = document.querySelector('.search-pill'), c = $('.palette'); const a = pill && pill.getBoundingClientRect(), b = c.getBoundingClientRect();
+    if (a && a.width) c.style.transformOrigin = `${(a.left + a.width / 2 - b.left).toFixed(0)}px ${(a.top + a.height / 2 - b.top).toFixed(0)}px`; // nace de la píldora
+  }
+  $('#pal-list').innerHTML = html || `<div class="pal-e" role="option" aria-selected="false" aria-disabled="true">${esc(t('noResults'))}</div>`;
+  const pista = t('palHint'); const rec = !ui.paletteQ && ui.paletteCat === 'todo';
+  const foco = document.activeElement && document.activeElement.closest('.pal-foot') ? focusKey(document.activeElement) : null;
+  $('.pal-foot').innerHTML = `<div class="pal-cats" role="group" aria-label="${esc(t('palCat'))}">${PAL_CATS.map(([c, ic]) => `<button type="button" data-act="pal-cat" data-v="${c}" aria-pressed="${ui.paletteCat === c}">${icon(ic, 14)}${esc(t('palCats.' + c))}</button>`).join('')}</div>
+    <p class="pal-help tiny muted"><span class="pal-keys"><kbd>↑</kbd><kbd>↓</kbd> ${esc(pista[0])} · <kbd>↵</kbd> ${esc(pista[1])}${rec && ws.recientes.length ? ` · <kbd>${esc(pista[3])}</kbd> ${esc(pista[2])}` : ''}</span>${rec && ws.recientes.length ? `<button type="button" class="linkish" data-act="pal-clear">${esc(t('palClear'))}</button>` : rec && ui._palPrev ? `<button type="button" class="linkish" data-act="pal-restore">${esc(t('palRestore'))}</button>` : ''}</p>`;
+  if (foco) restoreFocus(foco, host);
   const on = $('#pal-' + ui.paletteIdx); if (on) on.scrollIntoView({ block: 'nearest' });
   if (on) $('#pal-q').setAttribute('aria-activedescendant', on.id); else $('#pal-q').removeAttribute('aria-activedescendant');
+  palLamina();
   if (!wasOpen) { ui._palReturn = document.activeElement !== document.body ? focusKey(document.activeElement) || document.activeElement : null; $('#pal-q').focus(); }
 }
 function openInsp(type, id, fw) {

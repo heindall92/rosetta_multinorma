@@ -22,24 +22,21 @@ function vInicio() {
   };
   return `
   <section class="hero">
-    <div><div class="eyebrow">${icon('sparkles', 14)}${esc(t('heroEyebrow'))}</div>
+    <div><div class="eyebrow">${esc(t('eyebrowInicio', FW_BASE.length))}</div>
       <h1>${esc(t('heroA'))}<br>${esc(t('heroB'))} <em>${esc(t('heroC'))}</em></h1>
       <p class="lead">${esc(t('heroLead', TOTAL_REQS, CAT.controls.length))}</p>
-      <div class="hero-cta"><button type="button" class="btn primary" data-act="nav" data-view="nuevo">${icon('plus', 17)}${esc(t('stNew'))}</button><button type="button" class="btn" data-act="open-case" data-case="techserv">${icon('orbit', 17)}${esc(t('openCase'))} · TechServ</button></div></div>
-    <div class="hero-wheel" aria-hidden="true">${heroWheel()}
-      <div class="tag t1"><b>${pct(SOLAPE0.ens.iso27001.pct)}</b>${esc(t('tagOf27'))} ${esc(t('tagEns'))}</div>
-      <div class="tag t2"><b>${pct(SOLAPE0.ens.nis2.pct)}</b>${esc(t('tagNis'))}</div>
-      <div class="tag t3"><b>${pct(SOLAPE0.iso27001.partis.pct)}</b>${esc(t('tagPartis'))}</div></div>
+      <div class="hero-cta"><button type="button" class="btn primary" data-act="nav" data-view="nuevo">${icon('plus', 17)}${esc(t('stNew'))}</button><button type="button" class="btn" data-act="open-case" data-case="techserv">${icon('orbit', 17)}${esc(t('openCase'))} · TechServ</button></div>
+      <p class="hero-fws">${esc(t('heroEyebrow'))}</p></div>
+    <div class="hero-side"><div class="hero-wheel" aria-hidden="true">${heroWheel()}</div>
+      <ul class="hero-facts"><li><b class="num">${pct(SOLAPE0.ens.iso27001.pct)}</b><span>${esc(t('tagOf27'))} ${esc(t('tagEns'))}</span></li>
+        <li><b class="num">${pct(SOLAPE0.ens.nis2.pct)}</b><span>${esc(t('tagNis'))}</span></li>
+        <li><b class="num">${pct(SOLAPE0.iso27001.partis.pct)}</b><span>${esc(t('tagPartis'))}</span></li></ul></div>
   </section>
   ${!ws.onboarded && !ws.profileDone ? `<section class="glass pane onboard"><div><h3>${esc(t('whoTitle'))}</h3><p class="small muted" style="margin-top:4px">${esc(t('whoTxt'))}</p></div>
       <div class="form"><label class="fld">${esc(t('name'))}<input type="text" id="ob-nombre" data-ws="profile.nombre" value="${esc(ws.profile.nombre)}" placeholder="${esc(t('namePh'))}"></label>
       <label class="fld">${esc(t('role'))}<select id="ob-rol" data-ws="profile.rol">${opt('', t('chooseRole'), ws.profile.rol)}${t('roles').map((r) => opt(r, r, ws.profile.rol)).join('')}</select></label>
       <div class="row span2"><button type="button" class="btn primary sm" data-act="ob-save">${icon('check', 15)}${esc(t('save'))}</button><button type="button" class="btn ghost sm" data-act="ob-skip">${esc(t('notNow'))}</button></div></div></section>` : ''}
-  <div class="starts">
-    <button type="button" class="start primary" data-act="nav" data-view="nuevo"><span class="ico">${icon('plus', 22)}</span><b>${esc(t('stNew'))}</b><span>${esc(t('stNewTxt'))}</span><em>${esc(t('stNewCta'))}${icon('arrow-right', 16)}</em></button>
-    <button type="button" class="start" data-act="import-ens"><span class="ico">${icon('upload', 22)}</span><b>${esc(t('stImp'))}</b><span>${esc(t('stImpTxt'))}</span><em>${esc(t('stImpCta'))}${icon('arrow-right', 16)}</em></button>
-    <a class="start" href="#casos" data-act="scroll-casos"><span class="ico">${icon('book-open', 22)}</span><b>${esc(t('stCase'))}</b><span>${esc(t('stCaseTxt'))}</span><em>${esc(t('stCaseCta'))}${icon('arrow-right', 16)}</em></a>
-  </div>
+  <section class="glass pane">${dzHtml('any')}</section>
   ${own.length || demos.length ? `<section class="glass projects"><div class="pane-h" style="padding:18px 20px 0"><h2>${esc(t('yourProjects'))}</h2><span class="small muted">${esc(t('own', own.length))} · ${demos.length} ${esc(t('openCases').toLowerCase())}</span></div>${[...own, ...demos].map(pr).join('')}</section>` : ''}
   ${ws.settings.mostrarCasos ? `<section id="casos" class="stack"><div class="row spread"><h2>${esc(t('cases'))}</h2><span class="small muted">${esc(t('casesSub'))}</span></div>
     <div class="cases">${D.casos.map((c) => `<article class="glass case">
@@ -49,7 +46,7 @@ function vInicio() {
       <p>${esc(caseTxt(c, 'resumen'))}</p>
       <ul class="retos">${caseTxt(c, 'retos').map((r) => `<li>${icon('flag', 14)}${esc(r)}</li>`).join('')}</ul>
       <div class="row small muted"><span><b class="num" style="color:var(--ink)">${pct(c.meta.grado)}</b> ${esc(t('covered'))}</span>·<span><b class="num" style="color:var(--ink)">${c.meta.brechas}</b> ${esc(t('gapW', c.meta.brechas))}</span>·<span><b class="num" style="color:var(--crit)">${c.meta.altas}</b> ${esc(t('highAlerts'))}</span></div>
-      <button type="button" class="btn${ws.activeId === 'demo-' + c.id ? '' : ' primary'}" data-act="open-case" data-case="${esc(c.id)}">${esc(ws.projects.some((p) => p.id === 'demo-' + c.id) ? t('continue') : t('openCase'))}${icon('arrow-right', 16)}</button>
+      <button type="button" class="btn" data-act="open-case" data-case="${esc(c.id)}">${esc(ws.projects.some((p) => p.id === 'demo-' + c.id) ? t('continue') : t('openCase'))}${icon('arrow-right', 16)}</button>
     </article>`).join('')}</div></section>` : ''}`;
 }
 const CASE_CALC = {};
@@ -112,7 +109,7 @@ function vNuevo() {
   } else {
     const ch = (v, a, b) => `<label class="choice${w.inicio === v ? ' on' : ''}"><input type="radio" name="wz-in" data-wz="inicio" value="${v}"${w.inicio === v ? ' checked' : ''}><span><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span></label>`;
     body = `<div class="grid g3">${ch('cero', 'fromZero', 'fromZeroTxt')}${ch('ens', 'fromEns', 'fromEnsTxt')}${ch('todo', 'fromAll', 'fromAllTxt')}</div>
-      ${w.inicio === 'ens' ? `<div class="stack"><h3>${esc(t('ensFile'))}</h3><p class="small muted">${esc(t('ensFileTxt'))}</p><div class="row"><button type="button" class="btn sm" data-act="wz-ens-file">${icon('upload', 15)}${esc(t('chooseFile'))}</button>${w.ensInfo ? `<span class="ok-box">${icon('circle-check', 16)}${esc(w.ensInfo)}</span>` : ''}</div></div>` : ''}
+      ${w.inicio === 'ens' ? `<div class="stack"><h3>${esc(t('ensFile'))}</h3><p class="small muted">${esc(t('ensFileTxt'))}</p>${dzHtml('ens-wizard')}${w.ensInfo ? `<span class="ok-box">${icon('circle-check', 16)}${esc(w.ensInfo)}</span>` : ''}</div>` : ''}
       <div class="glass pane"><dl class="kv"><dt>${esc(t('org'))}</dt><dd><b>${esc(w.organizacion || t('yourOrg'))}</b></dd><dt>${esc(t('scopeDesc'))}</dt><dd>${esc(w.descripcion || '—')}</dd><dt>${esc(t('fws'))}</dt><dd class="chips">${FW_BASE.filter((f) => w.alcance[f].on).map((f) => fwTag(f)).join('') || '—'}</dd>
         ${w.alcance.ens.on ? `<dt>ENS</dt><dd>${esc(t('category'))}: ${esc(t('cats.' + w.alcance.ens.categoria))}${w.alcance.ens.perfil ? ` · ${esc(PERFILES.perfiles[w.alcance.ens.perfil].guia)}` : ''}</dd>` : ''}<dt>NIS2</dt><dd>${entPill(E.nis2Aplicabilidad(w.nis2q).tipo)}</dd></dl></div>`;
   }
@@ -152,6 +149,7 @@ function vAjustes() {
     <section class="glass pane"><h3>${esc(t('appearance'))}</h3>
       ${setRow(esc(t('language')), esc(t('langHint')), `<div class="lang" role="group"><button type="button" data-act="lang" data-v="es" aria-pressed="${LANG() === 'es'}">Español</button><button type="button" data-act="lang" data-v="en" aria-pressed="${LANG() === 'en'}">English</button></div>`)}
       ${setRow(esc(t('theme')), esc(t('themeHint')), seg('tema', [['sistema', t('system'), 'monitor'], ['claro', t('light'), 'sun'], ['oscuro', t('dark'), 'moon']]))}
+      ${setRow(esc(t('themeFx')), esc(t('themeFxHint')), seg('fx', [['drop', t('fxs.drop'), 'droplet'], ['rain', t('fxs.rain'), 'cloud-rain'], ['fade', t('fxs.fade'), 'blend']]))}
       ${setRow(esc(t('accent')), '', `<div class="swatches" style="padding:0">${ACCENTS.map((a) => `<button type="button" class="swatch sw-${a}${st.acento === a ? ' on' : ''}" data-act="accent" data-v="${a}" aria-label="${esc(t('accents.' + a))}" data-tip="${esc(t('accents.' + a))}"></button>`).join('')}</div>`)}
       ${setRow(esc(t('density')), esc(t('densityHint')), seg('densidad', [['comoda', t('cozy')], ['compacta', t('compact')]]))}
       ${setRow(esc(t('railPref')), esc(t('railPrefHint')), sw('railMin', 'st-rail', t('railPref')))}</section>
@@ -163,7 +161,8 @@ function vAjustes() {
       ${setRow(esc(t('showCases')), esc(t('showCasesHint')), sw('mostrarCasos', 'st-mc', t('showCases')))}
       ${setRow(esc(t('closeCases')), esc(t('closeCasesHint')), `<button type="button" class="btn sm" data-act="close-demos">${icon('x', 15)}${esc(t('closeN', ws.projects.filter((p) => p.kind === 'demo').length))}</button>`)}</section>
     <section class="glass pane"><h3>${esc(t('dataPriv'))}</h3><p class="small muted" style="margin:6px 0">${esc(t('dataPrivTxt'))}</p>${location.protocol === 'file:' ? `<div class="alert">${icon('triangle-alert', 16)}${esc(t('fileWarn'))}</div>` : ''}
-      ${setRow(esc(t('backup')), esc(t('backupHint')), `<div class="row"><button type="button" class="btn sm" data-act="backup">${icon('download', 15)}${esc(t('download'))}</button><button type="button" class="btn sm" data-act="restore">${icon('upload', 15)}${esc(t('restore'))}</button></div>`)}
+      ${setRow(esc(t('backup')), esc(t('backupHint')), `<div class="row"><button type="button" class="btn sm" data-act="backup">${icon('download', 15)}${esc(t('download'))}</button></div>`)}
+      ${dzHtml('copia', { chico: true })}
       ${setRow(esc(t('wipe')), esc(t('wipeHint')), conf ? `<div class="row"><button type="button" class="btn sm danger-solid" data-act="wipe">${esc(t('wipeYes'))}</button><button type="button" class="btn sm" data-act="confirm-no">${esc(t('cancel'))}</button></div>` : `<button type="button" class="btn sm danger" data-act="ask" data-what="wipe">${icon('trash', 15)}${esc(t('wipeAsk'))}</button>`)}</section>
   </div>`;
 }
