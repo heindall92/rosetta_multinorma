@@ -19,7 +19,7 @@ const XLSX = createRequire(import.meta.url)('../src/vendor/sheetjs-0.20.3.full.m
 let browser, server, httpUrl;
 before(async () => {
   assert.ok(existsSync(join(DIST, 'vendor')), 'falta dist/vendor: ejecuta «npm run build»');
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.PW_CHROMIUM || undefined });
   server = createServer((req, res) => {
     const f = join(DIST, normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '') || 'index.html');
     if (!f.startsWith(DIST + sep) || !existsSync(f)) { res.writeHead(404).end(); return; }

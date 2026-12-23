@@ -25,7 +25,7 @@ const XLSX_LIBS = {
   leer: { file: 'vendor/sheetjs-0.20.3.full.min.js', cdn: 'https://cdn.jsdelivr.net/npm/@e965/xlsx@0.20.3/dist/xlsx.full.min.js', sri: 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT' },
   escribir: { file: 'vendor/xlsx-js-style-1.2.0.bundle.js', cdn: 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js', sri: 'sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb' }
 };
-const VERSION = '2.15.1';
+const VERSION = '2.16.0';
 const DOM = Object.fromEntries(CAT0.domains.map((d) => [d.id, d]));
 const SOLAPE0 = E.solapamiento(IX0);
 let SOLAPE = SOLAPE0;
@@ -83,7 +83,7 @@ const partisPre = () => { const r = state && state.alcance && state.alcance.part
 const reqCodeL = (f, id) => { let c = E.codigo(IX, f, id); if (f === 'partis') c = c.replace(/^IS\.I\.OR/, partisPre()); return LANG() === 'en' ? c.replace(/^RE /, 'IR ') : c; };
 /* Identificadores con aleatoriedad criptográfica (no Math.random): 9 caracteres aleatorios + 4 de marca temporal */
 const uid = () => { const a = new Uint8Array(9); crypto.getRandomValues(a); return Array.from(a, (b) => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-4); };
-const initials = (name) => String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '··';
+const initials = (name) => String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 const reqCode = (f, id) => reqCodeL(f, id);
 /* Por qué un requisito no se exige: el nivel en el ENS; el rol o el riesgo del sistema en el RIA */
 const noExigidoTxt = (f, r) => (f === 'ens' ? (r.motivo === 'perfil' ? t(r.cond ? 'notRequiredCond' : 'notRequiredPerfil', PERFILES.perfiles[r.perfil].guia, r.cond) : t('notRequired', t('lv.' + r.nivel), r.exigencia)) : t('notRequiredBy.' + (r.motivo || 'rol')));
@@ -111,7 +111,8 @@ const ui = {
   view: 'inicio', drawer: false, menu: null, confirm: null, palette: false, paletteQ: '', paletteIdx: 0,
   trFw: 'ens', trId: null, trQ: '', trOpen: false, trIdx: 0, ucQ: '', ucEstado: 'todos', ucFw: 'todos', ucSoloRel: true,
   normaFw: 'ens', normaQ: '', normaEstado: 'todos', mapaQ: '', brechaSev: 'todas', planVer: false,
-  helpTab: 'inicio', helpQ: '', glosarioQ: '', wizard: null, insp: null, pop: null, sheet: false, wAnim: true, planAll: false
+  helpTab: 'inicio', helpQ: '', glosarioQ: '', wizard: null, insp: null, pop: null, sheet: false, wAnim: true, planAll: false,
+  paletteCat: 'todo', planTab: 'tablero', agMes: null, agDia: null, agDir: 0, mapaSolo: true, mapaDom: { GOB: true }, dz: null
 };
 
 function recompute() {

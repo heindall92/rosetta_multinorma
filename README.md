@@ -92,7 +92,7 @@ Funciona en el navegador, sin servidor y sin conexión. Los datos del proyecto n
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core">
         <img src="docs/assets/stack/codeql.svg" height="48" alt="CodeQL"><br>
-        <sub><code>node:test 169 · Playwright 96 · axe-core 0 violaciones · CodeQL</code></sub>
+        <sub><code>node:test 169 · Playwright 119 · axe-core 0 violaciones · CodeQL</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -105,7 +105,7 @@ Funciona en el navegador, sin servidor y sin conexión. Los datos del proyecto n
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 2.15.1&nbsp;&nbsp;·&nbsp;&nbsp;catalogo: 2.15.1&nbsp;&nbsp;·&nbsp;&nbsp;CCN-STIC 825: abril 2026&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 265 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: GPLv2</code></td>
+      <td colspan="2"><code>version: 2.16.0&nbsp;&nbsp;·&nbsp;&nbsp;catalogo: 2.15.1&nbsp;&nbsp;·&nbsp;&nbsp;CCN-STIC 825: abril 2026&nbsp;&nbsp;·&nbsp;&nbsp;pruebas: 288 ok&nbsp;&nbsp;·&nbsp;&nbsp;licencia: GPLv2</code></td>
     </tr>
   </tfoot>
 </table>
@@ -202,12 +202,12 @@ mindmap
 | <img src="docs/assets/icons/layers.svg" width="18"/> | **Controles** | Los 152 controles con su estado, normas a las que sirven, responsable, evidencias y fecha de revisión. |
 | <img src="docs/assets/icons/file-check.svg" width="18"/> | **Requisitos** | Declaración de aplicabilidad de cada norma: cobertura por requisito, nivel exigido en el ENS y exclusiones justificadas. Las cláusulas 4–10 y los arts. 20, 21 y 23 de NIS2 no se pueden excluir. |
 | <img src="docs/assets/icons/shield-alert.svg" width="18"/> | **Brechas** | Requisitos sin cubrir y 26 reglas de coherencia (entre ellas, un perfil del CCN fuera de su categoría, medidas del ENS sin los refuerzos de su nivel, el ENS que la LOPDGDD exige para los datos personales del sector público, reporte al CSIRT Nacional de Chile y vulneraciones de datos personales, notificación de incidentes graves y registro de información de DORA, notificación a ENISA y SBOM del CRA, alfabetización en IA y prácticas prohibidas del RIA, notificación a la autoridad aeronáutica y riesgos con impacto en la seguridad operacional de Part-IS, y requisitos de marcos propios sin controles): notificación NIS2 (24 h, 72 h, 1 mes), formación de la dirección, evaluación de impacto de IA, exclusiones contradictorias, controles sin evidencias o sin revisar en 12 meses, entre otras. |
-| <img src="docs/assets/icons/square-kanban.svg" width="18"/> | **Plan** | Tablero pendiente, en curso y hecha, ordenado por requisitos cubiertos, con responsable y fecha. |
+| <img src="docs/assets/icons/square-kanban.svg" width="18"/> | **Plan** | Tablero pendiente, en curso y hecha, ordenado por requisitos cubiertos, con responsable y fecha. Calendario con los vencimientos y las revisiones a 12 meses, exportable a `.ics`. |
 | <img src="docs/assets/icons/grid-3x3.svg" width="18"/> | **Correspondencias** | Requisitos de cada norma por dominio, solapamiento entre normas y tabla completa control ↔ requisitos. |
 | <img src="docs/assets/icons/compass.svg" width="18"/> | **Alcance** | Perfil regulatorio con la propuesta de marcos aplicables y su base legal, decisión y motivo del auditor, categoría y niveles del ENS, aplicabilidad de NIS2, reglamento de Part-IS y marcos propios (importar, mapear con sugerencias, exportar y borrar). |
 | <img src="docs/assets/icons/download.svg" width="18"/> | **Exportar** | Excel, Markdown, CSV, JSON y copia de seguridad. |
 
-También incluye siete casos de ejemplo con datos ficticios (proveedor TIC del sector público, hospital, empresa de IA, operador de agua, SaaS para ayuntamientos, aerolínea regional con Part-IS, fabricante de cámaras IP con el CRA banco en línea con DORA y distribuidora eléctrica chilena), varios proyectos en paralelo, buscador global (`Ctrl + K`), deshacer y rehacer (`Ctrl + Z`, `Ctrl + Mayús + Z`), tema claro y oscuro con siete colores de acento, y versión móvil.
+También incluye nueve casos de ejemplo con datos ficticios (proveedor TIC del sector público, hospital, empresa de IA, operador de agua, SaaS para ayuntamientos, aerolínea regional con Part-IS, fabricante de cámaras IP con el CRA, banco en línea con DORA y distribuidora eléctrica chilena), varios proyectos en paralelo, buscador global con recientes y categorías (`Ctrl + K`), ficheros que se sueltan en la ventana y se reconocen solos, deshacer y rehacer (`Ctrl + Z`, `Ctrl + Mayús + Z`), tema claro y oscuro con siete colores de acento, y versión móvil.
 
 ## <img src="docs/assets/icons/image.svg" width="20" height="20" valign="middle"/> Capturas
 
@@ -227,6 +227,10 @@ También incluye siete casos de ejemplo con datos ficticios (proveedor TIC del s
 <tr>
 <td><img src="docs/img/readme/mapa-light.png" alt="Correspondencias"/><br/><sub><b>Correspondencias</b> · requisitos por dominio y tabla completa</sub></td>
 <td><img src="docs/img/readme/alcance-light.png" alt="Alcance"/><br/><sub><b>Alcance</b> · perfil regulatorio, Part-IS y asistente NIS2</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/readme/calendario-light.png" alt="Calendario del plan"/><br/><sub><b>Calendario</b> · vencimientos del plan y revisiones a 12 meses, exportable a .ics</sub></td>
+<td><img src="docs/img/readme/buscador-dark.png" alt="Buscador"/><br/><sub><b>Buscador</b> · recientes, categorías y acciones con Ctrl + K</sub></td>
 </tr>
 <tr>
 <td colspan="2"><img src="docs/img/readme/perfil-ccn-light.png" alt="Perfil de cumplimiento CCN-STIC 890A en Alcance y ficha de op.cont.2"/><br/><sub><b>Perfiles de cumplimiento del CCN</b> · un ayuntamiento ficticio con la CCN-STIC 890A y servicios NIS2: op.cont.2 pasa a exigirse en nivel ALTO, con el criterio del perfil en la ficha</sub></td>
@@ -281,6 +285,7 @@ npm run serve          # http://localhost:5173
 | `npm run test:e2e` | Aplicación en Chromium: flujos, Excel, CSP, fuentes y accesibilidad. |
 | `npm run test:all` | Todo lo anterior. |
 | `npm run serve` | Servidor estático local, sin dependencias. |
+| `PW_CHROMIUM=/ruta/a/chrome npm run test:e2e` | Usa un Chrome ya instalado en lugar del de Playwright (vale también para `capturas`). |
 | `npm run capturas` | Regenera las capturas de este README a partir de `dist/`. |
 
 ## <img src="docs/assets/icons/network.svg" width="20" height="20" valign="middle"/> Arquitectura
@@ -348,6 +353,15 @@ Las equivalencias **ENS ↔ ISO/IEC 27001:2022** siguen la guía oficial del Cen
 - **Probado.** Ocho pruebas del motor comprueban que no falta ninguna medida ni código, que todos los controles principales están conectados, el reparto 42/26/5, la fuerza por origen, que ninguna equivalencia total carece de respaldo y la simetría ENS → ISO e ISO → ENS.
 
 NIS2 e ISO/IEC 42001 no tienen una guía equivalente: sus correspondencias siguen siendo criterio del autor, contrastado con la guía técnica de ENISA.
+
+## <img src="docs/assets/icons/layers.svg" width="20" height="20" valign="middle"/> Novedades de la 2.16.0: revisión del diseño
+
+- **Las matrices vuelven a decir la verdad.** Las tablas de *solapamiento* y *requisitos por dominio* tenían cuatro columnas fijas y la aplicación ya maneja diez grupos de normas: los números saltaban de línea y quedaban bajo la norma equivocada. Los datos exportados eran correctos; la pantalla, no. Ahora hay una columna por norma y una prueba mide en el navegador que cada celda cae bajo su cabecera.
+- **Primero lo tuyo.** Resumen, Requisitos y Correspondencias muestran las normas del alcance; el resto queda plegado. La tabla de correspondencias se abre por dominios en lugar de cargar los 152 controles de golpe.
+- **Calendario del plan** con vencimientos y revisiones a 12 meses, recorrible con el teclado y **exportable a `.ics`** (Outlook, Google Calendar, móvil).
+- **Soltar ficheros.** Arrastra una SoA del ENS, un proyecto o una copia a cualquier punto de la ventana: Rosetta reconoce qué es, o explica por qué no lo admite.
+- **Buscador** con recientes, categorías y teclado completo. **Cambio de tema** con efecto gota, lluvia o fundido (se elige en *Ajustes*), directo si el sistema pide menos movimiento y sin destello al recargar.
+- **Móvil.** En Controles se leen los títulos enteros y los botones de estado tienen tamaño de dedo.
 
 ## <img src="docs/assets/icons/file-check.svg" width="20" height="20" valign="middle"/> Novedades de la 2.15.0: perfiles de cumplimiento del CCN
 
@@ -573,6 +587,7 @@ Las 28 obligaciones del Reglamento (UE) 2024/1689 que afectan a una organizació
 | Part-IS, RIA, CRA, DORA, RGPD, LATAM, CTEM-Nexus, perfil y marcos propios (`e2e-marcos.test.mjs`) | 19 | RGPD en el hospital (ficha con plazos, exclusión solo de la EIPD, CO-24 al quitar el ENS) y `window.__ROSETTA__` ausente sin automatización. Importación de la evidencia de CTEM-Nexus, CO-23, ficha del control, sobre de vuelta y persistencia. Caso de aviación (anillos solo del alcance, prefijo IS.I/IS.D.OR, matiz, sin exclusiones), perfil aplicado y motivo en el informe, asistente, marco propio hostil (prototype pollution, HTML, identificadores y controles inválidos), mapeo con sugerencias, persistencia, exportar e importar sin pérdidas, CSV con comillas y fórmulas, borrar y deshacer, 390 px y ficheros de ejemplo de `tests/fixtures`. |
 | Excel, CSP y fuentes (`e2e-excel.test.mjs`) | 17 | Por `file://` y por HTTP: CSP sin violaciones y bloqueando código inyectado, fuentes sin Google Fonts, importación de una SoA del ENS, exportación sin fórmulas, hoja del RGPD con sus 15 obligaciones, columna de refuerzos de la SoA del ENS e importación de refuerzos desde Excel y desde ENS Compliance Studio y rechazo de una librería manipulada. |
 | Exportaciones (`e2e-exportar.test.mjs`) | 4 | Con un perfil del CCN: resumen, SoA del ENS e informe; Las 108 exportaciones de los nueve casos en español e inglés: Excel sin fórmulas y con nombres de hoja válidos, Markdown con tablas regulares, CSV con BOM y sin inyección de fórmulas, sobre para CTEM-Nexus y proyecto JSON que vuelve a entrar idéntico; copia de seguridad que restaura todos los proyectos. Comprobado además fuera de la CI con openpyxl, LibreOffice Calc, html5lib y el esquema de `yrd-ecosistema`. |
+| Diseño (`e2e-diseno.test.mjs`) | 23 | Geometría de las matrices (cada celda bajo su cabecera, a 1440 y 390 px), dominios plegables, títulos sin cortar y ninguna pantalla desbordada en móvil, un solo botón principal, tema antes de pintar, efectos de tema interrumpidos a mitad, buscador, ficheros soltados (válidos, rechazados y hostiles), calendario con teclado, `.ics` conforme a RFC 5545, casilla del plan y axe-core en las pantallas nuevas, en claro y oscuro. |
 | Accesibilidad (`a11y.test.mjs`) | 24 | Perfil del CCN en Alcance, ficha y asistente; axe-core (WCAG 2.2 A/AA) en 12 vistas y, aparte, en Exportar y en la ficha de un control con evidencia de CTEM-Nexus, en Alcance con el perfil, Part-IS y el editor de mapeo abierto, Resumen con cinco anillos, Requisitos de Part-IS la ficha de una medida con sus refuerzos desplegados, la rueda enfocada por teclado y el panel de acciones en bloque; claro y oscuro, 1440 y 390 px: cero violaciones. |
 
 La [integración continua](.github/workflows/ci.yml) ejecuta todo en cada *push* y *pull request*, comprueba que `dist/` está al día y audita dependencias cada lunes. [CodeQL](.github/workflows/codeql.yml) analiza el código en cada *push*.
@@ -620,10 +635,13 @@ rosetta_multinorma/
 │   │   ├── 01b-security.js       Validación de todo lo que entra
 │   │   ├── 02-icons.js           Iconos Lucide en línea
 │   │   ├── 03-shell.js           Barra lateral, navegación, tema, avisos
+│   │   ├── 03b-tema.js           Cambio de tema con efecto
 │   │   ├── 04-global.js          Inicio, nuevo proyecto, perfil, ajustes, ayuda
 │   │   ├── 05-views.js           Vistas del proyecto
 │   │   ├── 05b-inspector.js      Panel de detalle
+│   │   ├── 05c-agenda.js         Calendario del plan y exportación .ics
 │   │   ├── 06-io.js              Excel, CSV, Markdown, JSON, importación del ENS, copias
+│   │   ├── 06b-soltar.js         Zona para soltar ficheros
 │   │   └── 07-events.js          Eventos y arranque
 │   ├── data/
 │   │   ├── catalog.json          16 normas · 594 requisitos · 152 controles · 14 dominios
@@ -635,7 +653,7 @@ rosetta_multinorma/
 │
 ├── 📦 dist/                      La aplicación generada (index.html + vendor/)
 ├── 🛠️ scripts/                    build.mjs · serve.mjs · capturas.mjs · ccn825.py · perfiles-ccn.py · anexo2-boe.py
-├── 🧪 tests/                      engine · catalog · build · e2e · e2e-marcos · e2e-excel · a11y · fixtures
+├── 🧪 tests/                      engine · catalog · build · e2e · e2e-diseno · e2e-marcos · e2e-excel · e2e-exportar · a11y · fixtures
 ├── 📄 docs/                       Auditoría, capturas e iconos del README
 └── ⚙️ .github/workflows/          ci.yml · codeql.yml · pages.yml
 ```
@@ -644,7 +662,7 @@ rosetta_multinorma/
 
 Distribuido bajo licencia [GPLv2](LICENSE) · © 2026 Yoandy Ramírez Delgado.
 
-Componentes de terceros: iconos de [Lucide](https://lucide.dev) (ISC) y logotipos de [Simple Icons](https://simpleicons.org) (CC0) en la tabla `rosetta.yaml`, cuyas marcas pertenecen a sus titulares; tipografías Bricolage Grotesque, [Geist y Geist Mono](https://vercel.com/font) (SIL Open Font License 1.1), incrustadas; [SheetJS](https://sheetjs.com) 0.20.3 y [xlsx-js-style](https://github.com/gitbrent/xlsx-js-style) 1.2.0 (Apache 2.0); [Playwright](https://playwright.dev) y [axe-core](https://github.com/dequelabs/axe-core) solo para pruebas. ENS, NIS2 y el RE 2024/2690 son normas públicas (BOE, EUR-Lex); ISO/IEC 27001 e ISO/IEC 42001 son obras protegidas de ISO/IEC.
+Componentes de terceros: iconos de [Lucide](https://lucide.dev) (ISC) y logotipos de [Simple Icons](https://simpleicons.org) (CC0) en la tabla `rosetta.yaml`, cuyas marcas pertenecen a sus titulares; tipografías Bricolage Grotesque, [Geist y Geist Mono](https://vercel.com/font) (SIL Open Font License 1.1), incrustadas; [SheetJS](https://sheetjs.com) 0.20.3 y [xlsx-js-style](https://github.com/gitbrent/xlsx-js-style) 1.2.0 (Apache 2.0); componentes de interfaz adaptados de [Pin UI](https://github.com/shadcn-labs/Pin-UI) (MIT, © Rachit Thakur; ver [NOTICE](NOTICE)); [Playwright](https://playwright.dev) y [axe-core](https://github.com/dequelabs/axe-core) solo para pruebas. ENS, NIS2 y el RE 2024/2690 son normas públicas (BOE, EUR-Lex); ISO/IEC 27001 e ISO/IEC 42001 son obras protegidas de ISO/IEC.
 
 ## <img src="docs/assets/icons/user-round.svg" width="20" height="20" valign="middle"/> Autor
 

@@ -157,7 +157,8 @@ La propuesta es generalizar ese asistente. A partir de **dónde opera** la organ
 | 2.13.0 ✓ publicada | **Refuerzos del ENS** (92 refuerzos, techo de parcial, regla CO-25, importación y exportación) y verificación de todas las exportaciones | Hecha |
 | 2.14.0 ✓ publicada | **Accesibilidad y ritmo de trabajo:** la rueda se recorre con el teclado (M3), acciones en bloque en Controles (M8), exportaciones en inglés (M11) y redibujado parcial (M2) | Hecha |
 | 2.15.0 ✓ publicada | **Perfiles de cumplimiento del CCN:** CCN-STIC 881A y 890A (nivel por medida, refuerzos añadidos, condiciones y criterios con redacción propia), regla CO-26 y anexo II contrastado con el BOE. La 892 no se incluye porque el CCN la retiró el 28-03-2025, y el Marco de Certificación de EELL no es un perfil | Hecha |
-| 2.15.x ← siguiente | **Más perfiles del CCN:** la serie CCN-STIC 883 de entidades locales por tamaño (883A–D, si sigue vigente) y el perfil del sector sanitario. Entran añadiendo su clave a `GUIAS` en `scripts/perfiles-ccn.py` | Pendiente: necesita los PDF oficiales |
+| 2.16.0 ✓ | **Revisión del diseño:** matrices corregidas, calendario del plan con `.ics`, zona para soltar ficheros, buscador con recientes, cambio de tema y CI reparada | Hecha |
+| 2.16.x ← siguiente | **Más perfiles del CCN:** la serie CCN-STIC 883 de entidades locales por tamaño (883A–D, si sigue vigente) y el perfil del sector sanitario. Entran añadiendo su clave a `GUIAS` en `scripts/perfiles-ccn.py` | Pendiente: necesita los PDF oficiales |
 | 3.0.0 | **Fase 1 de producción:** almacenamiento cifrado en el navegador (AES-256-GCM, PWA) y Trusted Types | Pendiente |
 
 **Mediante marcos propios, sin texto en el repositorio:** IEC 62443 e ISO/IEC 20000. Como mucho se publicaría una plantilla con su numeración; el texto lo pone quien tiene la licencia.

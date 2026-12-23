@@ -22,7 +22,7 @@ const errors = [];
 
 before(async () => {
   assert.ok(existsSync(DIST), 'falta dist/index.html: ejecuta «npm run build»');
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.PW_CHROMIUM || undefined });
   ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
   await ctx.route(/^https?:\/\//, (r) => r.abort());
   page = await ctx.newPage();
@@ -191,9 +191,11 @@ test('idioma: inglés y vuelta a español (interruptor de Ajustes)', async () =>
 test('tema claro/oscuro', async () => {
   const t0 = await page.evaluate(() => document.documentElement.dataset.theme || 'sistema');
   await page.locator('[data-act="toggle-theme"]').first().click();
+  await page.waitForFunction((t) => document.documentElement.dataset.theme !== t, t0); // la gota cambia el tema al empezar la transición
   const t1 = await page.evaluate(() => document.documentElement.dataset.theme);
   assert.ok(['light', 'dark'].includes(t1));
   await page.locator('[data-act="toggle-theme"]').first().click();
+  await page.waitForFunction((t) => document.documentElement.dataset.theme !== t, t1);
   const t2 = await page.evaluate(() => document.documentElement.dataset.theme);
   assert.notEqual(t1, t2, `tema inicial ${t0}`);
   noErrors('tema');

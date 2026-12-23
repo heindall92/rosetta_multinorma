@@ -20,7 +20,7 @@ let browser, ctx, page; const errors = [];
 
 before(async () => {
   assert.ok(existsSync(DIST), 'falta dist/index.html: ejecuta «npm run build»');
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.PW_CHROMIUM || undefined });
   ctx = await browser.newContext({ acceptDownloads: true, locale: 'es-ES' });
   await ctx.route(/^https?:\/\//, (r) => r.abort());
   page = await ctx.newPage();

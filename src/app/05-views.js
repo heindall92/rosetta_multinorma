@@ -120,17 +120,19 @@ function wheelLegend() {
 /* Solapamiento: si cumples la fila al 100 %, qué parte de la columna heredas */
 function overlapGrid(st) {
   const inS = (f) => !st || st.alcance[f].on;
-  let h = `<div class="overlap" role="table" aria-label="${esc(t('overlapTitle'))}"><div role="row"><div class="h" role="columnheader"><span class="tiny muted">${esc(t('overlapRow'))} ↓</span></div>${FWV.map((f) => `<div class="h" role="columnheader">${fwTag(f, !inS(f), true)}</div>`).join('')}</div>`;
-  for (const a of FWV) {
+  // En un proyecto, solo las normas de su alcance; la tabla de referencia (Ayuda) las lleva todas
+  const V = st && calc.alcance.length > 1 ? calc.alcance : FWV;
+  let h = `<div class="mx-wrap scroll-x" tabindex="0" role="region" aria-label="${esc(t('overlapTitle'))}"><div class="overlap" role="table" aria-label="${esc(t('overlapTitle'))}" style="--n:${V.length}"><div role="row"><div class="h" role="columnheader"><span class="tiny muted">${esc(t('overlapRow'))} ↓</span></div>${V.map((f) => `<div class="h" role="columnheader">${fwTag(f, !inS(f), true)}</div>`).join('')}</div>`;
+  for (const a of V) {
     h += `<div role="row"><div class="rh" role="rowheader">${fwTag(a, !inS(a), true)}</div>`;
-    for (const b of FWV) {
+    for (const b of V) {
       const x = SOLAPE[a][b]; const v = x.pct;
       if (a === b) { h += '<div class="c self" role="cell">—</div>'; continue; }
       h += `<div class="c${v > 0.62 ? ' hi' : ''}${!inS(a) || !inS(b) ? ' fuera' : ''}" role="cell" style="--v:${v.toFixed(3)}" data-tip="${esc(t('overlapTip', fwLbl(a), fwLbl(b), pct(v), x.completos, x.total))}">${Math.round(v * 100)}%</div>`;
     }
     h += '</div>';
   }
-  return h + '</div>';
+  return h + '</div></div>';
 }
 
 /* Evolución de la cobertura media (una serie: el título la nombra, sin leyenda) */
@@ -156,11 +158,13 @@ function vOrbita() {
   if (!calc.alcance.length) return `${hd}<section class="glass pane">${empty('compass', esc(t('noScope')), esc(t('noScopeTxt')), `<button type="button" class="btn primary" data-act="nav" data-view="alcance">${esc(t('defineScope'))}${icon('arrow-right', 16)}</button>`)}</section>`;
   const k = calc.kpi; const tot = totalStack(); const hs = state.historial || [];
   const n2 = state.alcance.nis2;
-  const lens = FWV.map((f) => {
+  const lente = (f) => {
     const w = calc.fw[f];
     if (!w.on) { const g = covSiEnAlcance(f); return `<button type="button" class="lens off fw-${fwCls(f)}" data-act="nav" data-view="alcance">${miniRing(f, g, 0, 1, 46, true)}<span><b>${fwLbl(f)}</b><small>${esc(t('outScope'))}</small></span><span class="pc num muted">${pct(g)}</span></button>`; }
     return `<button type="button" class="lens fw-${fwCls(f)}" data-act="goto-norma" data-fw="${f}">${miniRing(f, w.grado, w.cubiertos, w.aplicables)}<span><b>${fwLbl(f)}</b><small>${esc(t('lensSub', w.aplicables, w.brechas))}</small></span><span class="pc num">${pct(w.grado)}</span></button>`;
-  }).join('');
+  };
+  const fuera = FWV.filter((f) => !onFw(f));
+  const lens = calc.alcance.map(lente).join('') + (fuera.length ? `<details class="lens-more" data-keep="lensOff"${ui.lensOff ? ' open' : ''}><summary>${icon('chevron-down', 15)}${esc(t('offScope', fuera.length))}</summary><div class="lens-list">${fuera.map(lente).join('')}</div></details>` : '');
   const top = prio.slice(0, 3);
   const play = top.length ? `<ol class="play" style="list-style:none;margin:0;padding:0">${top.map((x, i) => {
     const enCurso = (state.acciones[x.id] || {}).estado === 'En curso';
@@ -171,8 +175,17 @@ function vOrbita() {
   const stat = (ic, kl, v, sub) => `<div class="glass stat"><span class="k">${icon(ic, 15)}${esc(kl)}</span><span class="v num">${v}</span><span class="s">${esc(sub)}</span></div>`;
   return `${hd}
   <div class="orbit">
-    <section class="glass wheel-card">${wheelSVG(state, calc)}${wheelLegend()}</section>
-    <div class="side-stack">
+    <div class="side-stack orbit-l">
+      <section class="glass wheel-card">${wheelSVG(state, calc)}${wheelLegend()}</section>
+      <div class="stat-strip">
+        ${stat('layers', t('kCtl'), `${k.implantados}<small> / ${k.controles}</small>`, t('kCtlS', k.parciales))}
+        ${stat('link', t('kReuse'), num1(k.reutilizacion), t('kReuseS'))}
+        ${stat('split', t('kSave'), pct(k.ahorro), t('kSaveS', k.controles, k.requisitos))}
+        ${stat('network', t('kMulti'), String(k.multinorma), t('kMultiS'))}
+      </div>
+      <section class="glass pane orbit-evo"><div class="pane-h"><h3>${esc(t('evo'))}</h3>${hs.some((h) => h.ejemplo) ? `<span class="tiny muted">${esc(t('evoDemo'))}</span>` : ''}</div>${evolucion(hs) || `<p class="small muted">—</p>`}</section>
+    </div>
+    <div class="side-stack orbit-r">
       <section class="glass pane stack">
         <div class="row">${calc.alcance.map((f) => fwTag(f)).join('')}${n2.on ? entPill(n2.tipo) : ''}${state.alcance.ens.on ? `<span class="cat">ENS · ${esc(t('cats.' + state.alcance.ens.categoria))}${state.alcance.ens.perfil ? ` · ${esc(PERFILES.perfiles[state.alcance.ens.perfil].guia)}` : ''}</span>` : ''}</div>
         <div class="big-num"><b class="num">${pct(k.grado)}</b><span>${esc(t('ofReqs', k.requisitos, k.normas))}</span></div>
@@ -185,16 +198,7 @@ function vOrbita() {
         <div class="sev-row">${['Alta', 'Media', 'Baja'].map((sv) => `<button type="button" class="sev ${sv}" data-act="goto-brechas" data-v="${sv}"><b class="num">${sevN(sv)}</b><span>${esc(t('sevN', t('sev.' + sv)))}</span></button>`).join('')}</div></section>
     </div>
   </div>
-  <div class="stat-strip">
-    ${stat('layers', t('kCtl'), `${k.implantados}<small> / ${k.controles}</small>`, t('kCtlS', k.parciales))}
-    ${stat('link', t('kReuse'), num1(k.reutilizacion), t('kReuseS'))}
-    ${stat('split', t('kSave'), pct(k.ahorro), t('kSaveS', k.controles, k.requisitos))}
-    ${stat('network', t('kMulti'), String(k.multinorma), t('kMultiS'))}
-  </div>
-  <div class="grid g2">
-    <section class="glass pane"><div class="pane-h"><h3>${esc(t('evo'))}</h3>${hs.some((h) => h.ejemplo) ? `<span class="tiny muted">${esc(t('evoDemo'))}</span>` : ''}</div>${evolucion(hs) || `<p class="small muted">—</p>`}</section>
-    <section class="glass pane"><div class="pane-h"><div><h3>${esc(t('overlapTitle'))}</h3><p>${esc(t('overlapSub'))}</p></div></div>${overlapGrid(state)}</section>
-  </div>`;
+  <section class="glass pane"><div class="pane-h"><div><h3>${esc(t('overlapTitle'))}</h3><p>${esc(t('overlapSub'))}. ${esc(t('ovAll'))}</p></div></div>${overlapGrid(state)}</section>`;
 }
 
 /* ================= Prisma ================= */
@@ -290,17 +294,17 @@ function vControles() {
     const cs = list.filter((c) => c.dom === d.id); if (!cs.length) continue;
     html += `<section class="glass list"><div class="sec-h">${icon(d.ic, 17)}${esc(dT(d.id))}<small>${esc(t('nControls', cs.length))}</small></div>${cs.map((c) => {
       const cc = calc.controles[c.id]; const dd = state.controles[c.id];
-      return `<div class="li${cc.relevante ? '' : ' dim'}${ui.insp && ui.insp.type === 'uc' && ui.insp.id === c.id ? ' on' : ''}" data-act="insp-uc" data-id="${esc(c.id)}">
+      return `<div class="li uc-li${cc.relevante ? '' : ' dim'}${ui.insp && ui.insp.type === 'uc' && ui.insp.id === c.id ? ' on' : ''}" data-act="insp-uc" data-id="${esc(c.id)}">
         <span class="id">${esc(c.id)}</span><div class="tt"><button type="button" class="li-open" id="uc-${esc(c.id)}" data-act="insp-uc" data-id="${esc(c.id)}">${esc(cT(c.id))}</button><small>${dd.origen === 'ens' ? `<span class="origin">${esc(t('inheritedEns'))}</span> · ` : ''}${esc(dd.responsable || t('noOwner'))}</small></div>
         <div class="fwdots">${FWV.map((f) => { const n = c.maps[f].filter((m) => m.w > 0).length; return n ? `<span class="fwn fw-${fwCls(f)}${onFw(f) ? '' : ' off'}" data-tip="${esc(`${fwLbl(f)}: ${t('reqs', n)}`)}">${n}</span>` : ''; }).join('')}</div>
         ${stateSwitch(c.id, cc.estado)}</div>`;
     }).join('')}</section>`;
   }
   return `${head(`${icon('layers', 14)}${esc(t('ctlEyebrow'))}`, esc(t('ctlTitle')), esc(t('ctlLead', CAT.controls.length, CAT.domains.length)))}
-  <div class="toolbar"><div class="search">${icon('search', 16)}<input type="search" id="uc-q" data-uiq="ucQ" value="${esc(ui.ucQ)}" placeholder="${esc(t('ctlSearch'))}" aria-label="${esc(t('ctlSearch'))}"></div>
-    <div class="chipset" role="group" aria-label="${esc(t('fws'))}">${[['todos', t('allFw')], ...FW.map((f) => [f, fwShort(f)])].map(([v, l]) => `<button type="button" data-act="uc-fw" data-v="${v}" aria-pressed="${ui.ucFw === v}">${v !== 'todos' ? `<span class="dotfw fw-${fwCls(v)}"></span>` : ''}${esc(l)}</button>`).join('')}</div>
-    <label class="switch-l"><span class="switch"><input type="checkbox" id="uc-rel" data-uibool="ucSoloRel"${ui.ucSoloRel ? ' checked' : ''}><span></span></span>${esc(t('onlyScope'))}</label></div>
-  <div class="chipset" role="group" aria-label="${esc(t('severity'))}">${estados.map(([v, l, n]) => `<button type="button" data-act="uc-estado" data-v="${v}" aria-pressed="${ui.ucEstado === v}">${v !== 'todos' ? icon(ST_IC[v], 14) : ''}${esc(l)}<span class="n">${n}</span></button>`).join('')}</div>
+  <div class="filtros"><div class="toolbar"><div class="search">${icon('search', 16)}<input type="search" id="uc-q" data-uiq="ucQ" value="${esc(ui.ucQ)}" placeholder="${esc(t('ctlSearch'))}" aria-label="${esc(t('ctlSearch'))}"></div>
+    <div class="chipset" role="group" aria-label="${esc(t('severity'))}">${estados.map(([v, l, n]) => `<button type="button" data-act="uc-estado" data-v="${v}" aria-pressed="${ui.ucEstado === v}">${v !== 'todos' ? icon(ST_IC[v], 14) : ''}${esc(l)}<span class="n">${n}</span></button>`).join('')}</div></div>
+    <div class="toolbar"><div class="chipset" role="group" aria-label="${esc(t('fws'))}">${[['todos', t('allFw')], ...FWV.map((f) => [f, fwShort(f)])].map(([v, l]) => `<button type="button" data-act="uc-fw" data-v="${v}" aria-pressed="${ui.ucFw === v}">${v !== 'todos' ? `<span class="dotfw fw-${fwCls(v)}"></span>` : ''}${esc(l)}</button>`).join('')}</div>
+    <label class="switch-l"><span class="switch"><input type="checkbox" id="uc-rel" data-uibool="ucSoloRel"${ui.ucSoloRel ? ' checked' : ''}><span></span></span>${esc(t('onlyScope'))}</label></div></div>
   ${bulkPanel(list.length)}
   ${html || `<section class="glass pane">${empty('search', esc(t('noResults')), esc(t('noResultsTxt')))}</section>`}`;
 }
@@ -311,7 +315,7 @@ function vNormas() {
   const f = ui.normaFw; const fw = calc.fw[f];
   const q = normTxt(ui.normaQ.trim());
   const rows = calc.req[f].filter((r) => (ui.normaEstado === 'todos' || r.estado === ui.normaEstado) && (!q || normTxt(`${reqCode(f, r.id)} ${IX.req[f][r.id].code} ${rT(f, r.id)}`).includes(q)));
-  const tabs = `<div class="lens-row" role="group" aria-label="${esc(t('fws'))}">${FWV.map((g) => { const w = calc.fw[g]; return `<button type="button" class="lens-tab fw-${fwCls(g)}${onFw(g) ? '' : ' off'}" data-act="norma-fw" data-fw="${g}" aria-pressed="${g === f}">${miniRing(g, w.grado, w.cubiertos, w.aplicables, 52, !onFw(g))}<span><b>${fwLbl(g)}</b><small>${onFw(g) ? `${pct(w.grado)} · ${w.brechas} ${esc(t('gapW', w.brechas))}` : esc(t('ringOff'))}</small></span></button>`; }).join('')}</div>`;
+  const tabs = `<div class="lens-row" role="group" aria-label="${esc(t('fws'))}">${[...calc.alcance, ...FWV.filter((g) => !onFw(g))].map((g) => { const w = calc.fw[g]; return `<button type="button" class="lens-tab fw-${fwCls(g)}${onFw(g) ? '' : ' off'}" data-act="norma-fw" data-fw="${g}" aria-pressed="${g === f}">${miniRing(g, w.grado, w.cubiertos, w.aplicables, 52, !onFw(g))}<span><b>${fwLbl(g)}</b><small>${onFw(g) ? `${pct(w.grado)} · ${w.brechas} ${esc(t('gapW', w.brechas))}` : esc(t('ringOff'))}</small></span></button>`; }).join('')}</div>`;
   const cntE = (e) => calc.req[f].filter((r) => r.estado === e).length;
   const filtros = [['todos', t('all'), calc.req[f].length], ...['brecha', 'parcial', 'cubierto', 'excluido', ...(calc.req[f].some((r) => r.estado === 'no-exigido') ? ['no-exigido'] : [])].map((e) => [e, t('cov.' + e), cntE(e)])];
   let html = ''; let lastG = null; let buf = '';
@@ -352,16 +356,19 @@ function vBrechas() {
     ${br.length ? `<div class="chips">${br.map((r) => reqChip(f, r.id, { cov: 'brecha' })).join('')}</div>${excl[f].length ? `<p class="small muted">${esc(t('exclusiveTxt', fwLbl(f), excl[f].map((r) => reqCode(f, r.id)).join(', ')))}</p>` : ''}` : `<div class="ok-box">${icon('circle-check', 16)}${esc(t('noGaps'))}</div>`}</section>`; }).join('')}</div>`;
 }
 
-/* ================= Plan (tablero) ================= */
+/* ================= Plan (tablero) =================
+ * La tarjeta de cada acción está adaptada de Pin UI (MIT, © Rachit Thakur, github.com/shadcn-labs/Pin-UI): Task Card.
+ * De ahí vienen la casilla que dibuja su marca y el tachado que recorre el título al completarla. */
 const LANES = ['Pendiente', 'En curso', 'Hecha'];
 const laneOf = (a) => (a.verificada ? 'Hecha' : oneOf(a.estado, LANES, 'Pendiente'));
 function vPlan() {
   const hoy = today(); const maxG = Math.max(1e-9, ...plan.map((a) => a.ganancia));
   const card = (a) => {
     const li = LANES.indexOf(laneOf(a)); const late = a.fecha && a.fecha < hoy && !a.verificada;
-    return `<article class="card-k" draggable="true" data-key="${esc(a.key)}">
+    const hecha = li === 2;
+    return `<article class="card-k${hecha ? ' done' : ''}" draggable="true" data-key="${esc(a.key)}">
       <div class="row spread"><span class="rank ${a.prioridad}">${a.rank ? '#' + a.rank : '✓'} · ${esc(t('prio.' + a.prioridad))}</span><span class="gain">${a.verificada ? esc(t('verified')) : esc(t('unlocks', num1(a.ganancia)))}</span></div>
-      <b>${esc(cT(a.id))}</b>
+      <div class="tk"><button type="button" class="tk-chk" data-act="plan-done" data-key="${esc(a.key)}" aria-pressed="${hecha}" aria-label="${esc(t(hecha ? 'markUndone' : 'markDone', a.id))}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" pathLength="1"/></svg></button><b><span>${esc(cT(a.id))}</span></b></div>
       <div class="meta">${ucChip(a.id)}${a.normas.map((f) => fwTag(f, false, true)).join('')}${stPill(a.estadoControl)}</div>
       ${a.verificada ? '' : `<div class="gbar" aria-hidden="true"><i style="width:${(a.ganancia / maxG) * 100}%"></i></div>
       <div class="f2"><input type="text" id="pl-r-${esc(a.key)}" data-plan="${esc(a.key)}" data-f="responsable" value="${esc(a.responsable)}" placeholder="${esc(t('owner'))}" aria-label="${esc(t('owner'))} ${esc(a.id)}"><input type="date" id="pl-d-${esc(a.key)}" data-plan="${esc(a.key)}" data-f="fecha" value="${esc(a.fecha)}"${late ? ' class="late"' : ''} aria-label="${esc(t('due'))} ${esc(a.id)}"></div>`}
@@ -374,8 +381,10 @@ function vPlan() {
     return `<section class="lanek lane-${ln === 'En curso' ? 'curso' : ln.toLowerCase()}" data-lane="${ln}" aria-label="${esc(t('lanes.' + ln))}"><div class="lanek-h"><span class="row">${icon(ln === 'Pendiente' ? 'circle-dashed' : ln === 'En curso' ? 'hourglass' : 'badge-check', 17)}${esc(t('lanes.' + ln))}</span><span class="n">${items.length}</span></div>
       ${show.map(card).join('') || `<p class="empty-lane">—</p>`}${show.length < items.length ? `<button type="button" class="btn sm ghost" data-act="plan-all" style="width:100%">+${items.length - show.length}</button>` : ''}</section>`;
   }).join('');
-  return `${head(`${icon('square-kanban', 14)}${esc(t('planEyebrow'))}`, esc(t('planTitle')), esc(t('planLead')), `<button type="button" class="btn" data-act="export-plan">${icon('download', 16)}CSV</button>`)}
-  <div class="board">${lanes}</div>`;
+  const cal = ui.planTab === 'calendario';
+  return `${head(`${icon('square-kanban', 14)}${esc(t('planEyebrow'))}`, esc(t('planTitle')), esc(t('planLead')), cal ? `<button type="button" class="btn primary" data-act="export-ics">${icon('calendar-plus', 16)}${esc(t('ag.ics'))}</button>` : `<button type="button" class="btn" data-act="export-plan">${icon('download', 16)}CSV</button>`)}
+  ${ltabs('plan', [['tablero', t('planTabs.tablero'), 'columns-3'], ['calendario', t('planTabs.calendario'), 'calendar-days']], cal ? 'calendario' : 'tablero', 'plan-tab', t('planView'))}
+  ${cal ? vAgenda() : `<div class="board">${lanes}</div>`}`;
 }
 function moveAction(key, lane) {
   const a = plan.find((x) => x.key === key); if (!a || !UC_IDS.has(key) || !LANES.includes(lane)) return;
@@ -389,22 +398,26 @@ function moveAction(key, lane) {
 /* ================= Mapa ================= */
 function vMapa() {
   const showRel = ws.settings.mostrarRelaciones;
-  const counts = CAT.domains.map((d) => ({ d, n: FWV.map((f) => reqsOfDom(d.id, f).size), ctl: CAT.controls.filter((c) => c.dom === d.id).length }));
+  const solo = ui.mapaSolo && calc.alcance.length > 0; const V = solo ? calc.alcance : FWV;
+  const counts = CAT.domains.map((d) => ({ d, n: V.map((f) => reqsOfDom(d.id, f).size), ctl: CAT.controls.filter((c) => c.dom === d.id).length }));
   const max = Math.max(...counts.flatMap((x) => x.n));
-  const grid = `<div style="overflow-x:auto" tabindex="0" role="region" aria-label="${esc(t('byDomain'))}"><div class="dgrid" role="table" aria-label="${esc(t('byDomain'))}"><div role="row"><div class="h" role="cell"></div>${FWV.map((f) => `<div class="h" role="columnheader">${fwTag(f, !onFw(f), true)}</div>`).join('')}<div class="h tot tiny muted" role="columnheader">${esc(t('controlsN'))}</div></div>
-    ${counts.map(({ d, n, ctl }) => `<div role="row"><div class="rh" role="rowheader">${icon(d.ic, 15)}<span>${esc(dT(d.id))}</span></div>${n.map((v, i) => `<div class="c fw-${fwCls(FWV[i])}${v ? '' : ' zero'}${v / max > 0.6 ? ' hi' : ''}" role="cell" style="--v:${(v / max).toFixed(3)}" data-tip="${esc(`${dT(d.id)} · ${fwLbl(FWV[i])}: ${t('reqs', v)}`)}">${v || '·'}</div>`).join('')}<div class="tot" role="cell">${ctl}</div></div>`).join('')}</div></div>`;
+  const grid = `<div class="mx-wrap scroll-x" tabindex="0" role="region" aria-label="${esc(t('byDomain'))}"><div class="dgrid" role="table" aria-label="${esc(t('byDomain'))}" style="--n:${V.length}"><div role="row"><div class="rh" role="cell"></div>${V.map((f) => `<div class="h" role="columnheader">${fwTag(f, !onFw(f), true)}</div>`).join('')}<div class="h tot tiny muted" role="columnheader">${esc(t('controlsN'))}</div></div>
+    ${counts.map(({ d, n, ctl }) => `<div role="row"><div class="rh" role="rowheader">${icon(d.ic, 15)}<span>${esc(dT(d.id))}</span></div>${n.map((v, i) => `<div class="c fw-${fwCls(V[i])}${v ? '' : ' zero'}" role="cell" style="--v:${(v / max).toFixed(3)}" data-tip="${esc(`${dT(d.id)} · ${fwLbl(V[i])}: ${t('reqs', v)}`)}">${v || '·'}</div>`).join('')}<div class="tot" role="cell">${ctl}</div></div>`).join('')}</div></div>`;
   const q = normTxt(ui.mapaQ.trim());
-  let rows = ''; let lastDom = '';
-  for (const c of CAT.controls) {
-    if (q && !normTxt(`${c.id} ${cT(c.id)} ${FWV.map((f) => c.maps[f].map((m) => reqCode(f, m.id) + ' ' + IX.req[f][m.id].code).join(' ')).join(' ')}`).includes(q)) continue;
-    if (c.dom !== lastDom) { rows += `<tr class="dom"><td colspan="${FWV.length + 2}">${esc(dT(c.dom))}</td></tr>`; lastDom = c.dom; }
-    rows += `<tr><td>${ucChip(c.id)}</td><td class="t"><b>${esc(cT(c.id))}</b></td>${FWV.map((f) => `<td><div class="chips">${c.maps[f].filter((m) => m.w > 0 || showRel).map((m) => reqChip(f, m.id, { fuerza: fuerzaDe(m.w), cov: onFw(f) ? reqRow(f, m.id).estado : null })).join('')}</div></td>`).join('')}</tr>`;
-  }
+  /* La tabla se pliega por dominio: 152 filas abiertas de golpe eran 18.000 px de página. Al filtrar se abre lo que coincide */
+  const body = CAT.domains.map((d) => {
+    const cs = CAT.controls.filter((c) => c.dom === d.id && (!solo || V.some((f) => c.maps[f].some((m) => m.w > 0 || showRel))) && (!q || normTxt(`${c.id} ${cT(c.id)} ${V.map((f) => c.maps[f].map((m) => reqCode(f, m.id) + ' ' + IX.req[f][m.id].code).join(' ')).join(' ')}`).includes(q)));
+    if (!cs.length) return '';
+    const ab = !!q || !!ui.mapaDom[d.id];
+    return `<tbody><tr class="dom"><th colspan="${V.length + 2}" scope="rowgroup"><button type="button" data-act="mapa-dom" data-id="${esc(d.id)}" aria-expanded="${ab}"${q ? ' disabled' : ''}>${icon('chevron-right', 16)}${icon(d.ic, 16)}<span>${esc(dT(d.id))}</span><small>${esc(t('nControls', cs.length))}</small></button></th></tr>
+      ${ab ? cs.map((c) => `<tr><td>${ucChip(c.id)}</td><td class="t"><b>${esc(cT(c.id))}</b></td>${V.map((f) => `<td><div class="chips">${c.maps[f].filter((m) => m.w > 0 || showRel).map((m) => reqChip(f, m.id, { fuerza: fuerzaDe(m.w), cov: onFw(f) ? reqRow(f, m.id).estado : null })).join('')}</div></td>`).join('')}</tr>`).join('') : ''}</tbody>`;
+  }).join('');
+  const todas = CAT.domains.every((d) => ui.mapaDom[d.id]);
   return `${head(`${icon('grid-3x3', 14)}${esc(t('mapEyebrow'))}`, esc(t('mapTitle')), esc(t('mapLead', CAT.controls.length, totalReqs())), `<button type="button" class="btn" data-act="export-xlsx">${icon('file-spreadsheet', 16)}${esc(t('excel'))}</button>`)}
-  <section class="glass pane"><div class="pane-h"><div><h3>${esc(t('byDomain'))}</h3><p>${esc(t('byDomainSub'))}</p></div></div>${grid}</section>
+  <section class="glass pane"><div class="pane-h"><div><h3>${esc(t('byDomain'))}</h3><p>${esc(t('byDomainSub'))}</p></div>${calc.alcance.length ? `<label class="switch-l"><span class="switch"><input type="checkbox" id="mapa-solo" data-uibool="mapaSolo"${ui.mapaSolo ? ' checked' : ''}><span></span></span>${esc(t('mapSolo'))}</label>` : ''}</div>${grid}</section>
   <div class="toolbar"><div class="search">${icon('search', 16)}<input type="search" id="mapa-q" data-uiq="mapaQ" value="${esc(ui.mapaQ)}" placeholder="${esc(t('mapFilter'))}" aria-label="${esc(t('mapFilter'))}"></div>
-    <div class="row small muted"><span class="rq total fw-iso27001">${esc(t('fuerzaCorta.total'))}</span><span class="rq parcial fw-iso27001">${esc(t('fuerzaCorta.parcial'))}</span>${showRel ? `<span class="rq relacionado fw-iso27001">${esc(t('fuerzaCorta.relacionado'))}</span>` : ''}</div></div>
-  <section class="glass list xw-wrap"><table class="xw"><thead><tr><th>${esc(t('control'))}</th><th>${esc(t('description'))}</th>${FWV.map((f) => `<th>${fwTag(f)}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="${FWV.length + 2}" class="muted">${esc(t('noResults'))}</td></tr>`}</tbody></table></section>`;
+    <div class="row small muted"><span class="rq total fw-iso27001">${esc(t('fuerzaCorta.total'))}</span><span class="rq parcial fw-iso27001">${esc(t('fuerzaCorta.parcial'))}</span>${showRel ? `<span class="rq relacionado fw-iso27001">${esc(t('fuerzaCorta.relacionado'))}</span>` : ''}</div><span class="spacer"></span>${q ? '' : `<button type="button" class="btn sm" data-act="mapa-todo">${icon(todas ? 'chevron-up' : 'chevrons-down', 15)}${esc(t(todas ? 'mapCloseAll' : 'mapOpenAll'))}</button>`}</div>
+  <section class="glass list xw-wrap scroll-x" tabindex="0" role="region" aria-label="${esc(t('mapTitle'))}"><table class="xw"><thead><tr><th>${esc(t('control'))}</th><th>${esc(t('description'))}</th>${V.map((f) => `<th>${fwTag(f)}</th>`).join('')}</tr></thead>${body || `<tbody><tr><td colspan="${V.length + 2}" class="muted">${esc(t('noResults'))}</td></tr></tbody>`}</table></section>`;
 }
 
 /* ================= Alcance ================= */
@@ -504,7 +517,8 @@ function marcosPanel() {
       ${m.descripcion ? `<p class="small muted">${esc(m.descripcion)}</p>` : ''}${open ? mapeoMarco(m) : ''}</article>`;
   }).join('');
   return `<section class="glass pane stack" id="sec-marcos"><div class="pane-h"><div><h3>${esc(t('mpTitle'))}</h3><p>${esc(t('mpLead'))}</p></div>
-      <div class="row"><button type="button" class="btn sm primary" data-act="mp-import"${ms.length >= MAX_MARCOS ? ' disabled' : ''}>${icon('upload', 15)}${esc(t('mpImport'))}</button><button type="button" class="btn sm ghost" data-act="mp-tpl-json">${icon('file-braces', 15)}${esc(t('mpTplJson'))}</button><button type="button" class="btn sm ghost" data-act="mp-tpl-csv">${icon('file-spreadsheet', 15)}${esc(t('mpTplCsv'))}</button></div></div>
+      <div class="row"><button type="button" class="btn sm ghost" data-act="mp-tpl-json">${icon('file-braces', 15)}${esc(t('mpTplJson'))}</button><button type="button" class="btn sm ghost" data-act="mp-tpl-csv">${icon('file-spreadsheet', 15)}${esc(t('mpTplCsv'))}</button></div></div>
+    ${dzHtml('marco', { chico: true, off: ms.length >= MAX_MARCOS })}
     ${list || `<p class="small muted">${esc(t('mpEmpty'))}</p>`}</section>`;
 }
 function vAlcance() {
@@ -523,7 +537,7 @@ function vAlcance() {
   ${a.dora.on ? doraBox() : ''}
   ${a.cl21663.on ? clBox() : ''}
   ${a.ens.on ? `<section class="glass pane stack"><h3>${fwTag('ens')} ${esc(t('ensCat'))}</h3>${ensLevels(a.ens, 'set')}<p class="hint">${esc(t('ensCount', calc.fw.ens.aplicables + calc.fw.ens.excluidos, calc.fw.ens.noExigidos))}</p>
-    <div class="row"><button type="button" class="btn sm" data-act="import-ens-into">${icon('upload', 15)}${esc(t('updateFromEns'))}</button><span class="hint">${esc(t('updateFromEnsTxt'))}</span></div></section>` : ''}
+    <p class="small"><b>${esc(t('updateFromEns'))}.</b> <span class="muted">${esc(t('updateFromEnsTxt'))}</span></p>${dzHtml('ens-actual', { chico: true })}</section>` : ''}
   <section class="glass pane stack"><h3>${fwTag('nis2')} ${esc(t('nis2Title'))}</h3>${nis2Form(state.nis2q, 'set')}${nis2Box(state.nis2q)}</section>
   ${a.iso42001.on ? `<section class="glass pane stack"><h3>${fwTag('iso42001')} ${esc(t('aiTitle'))}</h3><p class="small">${esc(t('aiTxt', pct(calc.fw.iso42001.grado)))}</p></section>` : ''}
   ${marcosPanel()}`;
@@ -537,7 +551,8 @@ function ctemPane() {
   return `<section class="glass pane ctem-pane" data-testid="ctem-pane" aria-labelledby="ctem-h"><div class="row ctem-head"><span class="case-ic">${icon('waypoints', 22)}</span><div style="min-width:0"><div class="eyebrow">${esc(t('ctemEyebrow'))}</div><h3 id="ctem-h">${esc(t('ctemTitle'))}</h3></div></div>
     <p class="small muted">${esc(t('ctemLead'))}</p>
     <p class="small">${c ? esc(t('ctemStatus', c.importado || c.generado.slice(0, 10), n, contra, num1(c.resumen.indice))) : esc(t('ctemNone'))}</p>
-    <div class="row wrap"><button type="button" class="btn" data-act="import-ctem">${icon('upload', 16)}${esc(t('ctemImport'))}</button><button type="button" class="btn" data-act="export-ctem">${icon('download', 16)}${esc(t('ctemExport'))}</button>${c ? `<button type="button" class="btn ghost" data-act="ctem-clear">${icon('x', 16)}${esc(t('ctemClear'))}</button>` : ''}</div></section>`;
+    ${dzHtml('ctem', { chico: true })}
+    <div class="row wrap"><button type="button" class="btn" data-act="export-ctem">${icon('download', 16)}${esc(t('ctemExport'))}</button>${c ? `<button type="button" class="btn ghost" data-act="ctem-clear">${icon('x', 16)}${esc(t('ctemClear'))}</button>` : ''}</div></section>`;
 }
 function vExport() {
   return `${head(`${icon('download', 14)}${esc(t('expEyebrow'))}`, esc(t('expTitle')), esc(t('expLead')))}

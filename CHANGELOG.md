@@ -1,5 +1,40 @@
 # Cambios
 
+## 2.16.0 · diciembre de 2026
+
+**Revisión completa del diseño.** Catálogo, correspondencias y cálculo no cambian (el catálogo sigue en la 2.15.1).
+
+### Corregido
+
+- **Matrices descuadradas (grave).** *Solapamiento entre normas* y *Requisitos por dominio* se dibujaban con cuatro columnas fijas desde que solo había cuatro normas. Con diez grupos, las celdas saltaban de línea y cada número aparecía bajo la norma equivocada. Afectaba solo a la pantalla: Excel, informe y CSV eran correctos.
+- **Contraste** de las celdas más intensas de *Requisitos por dominio*: el texto usa siempre el color de tinta y el fondo no pasa del 46 %. En oscuro, con otra escala, axe lo marcaba.
+- **Ficha del proyecto:** guarda la lista completa de normas (hasta 40). El límite de 12 dejaba fuera las demás al recargar.
+- **Controles en móvil:** los títulos salían cortados y los botones de estado eran demasiado pequeños.
+- **Ayuda en móvil:** la Metodología ensanchaba la página al doble de la pantalla.
+- **Sin nombre en el perfil**, el avatar mostraba «··». Ahora es un icono.
+- **Destello claro** al abrir la aplicación con el tema oscuro: tema, acento, densidad e idioma se aplican antes de pintar.
+- **Textos** que hablaban de «las otras tres normas» y de siete casos (son nueve).
+- **CI en rojo desde noviembre:** `ubuntu-latest` pasó a la 26.04, que la versión de Playwright del proyecto no admite. Los tres flujos quedan fijados en `ubuntu-24.04`.
+
+### Nuevo
+
+- **Calendario del plan** (*Plan → Calendario*): vencimientos de las acciones y revisiones de controles a 12 meses, con lo vencido junto y el resto por semanas. Flechas, Re Pág y Av Pág para moverse.
+- **Exportación `.ics`** (RFC 5545) con aviso una semana antes e identificadores estables. Lo vencido se resume en un evento para hoy.
+- **Zona para soltar ficheros** en Inicio, asistente, Alcance, Exportar y Ajustes, y en cualquier punto de la ventana. Reconoce la SoA del ENS, un proyecto o una copia, y pasa por la misma validación que antes.
+- **Buscador** con recientes, categorías, borrar y restaurar.
+- **Cambio de tema** con efecto gota, lluvia o fundido; con movimiento reducido, directo.
+- **Casilla en las tarjetas del plan** para completar una acción sin arrastrarla.
+- **«Solo mi alcance»** y dominios plegables en Correspondencias.
+
+### Cambiado
+
+- Inicio, Resumen y Requisitos ordenan primero las normas del alcance y pliegan las demás. Hay un solo botón principal por pantalla.
+- Componentes adaptados de Pin UI (MIT), con su licencia en `NOTICE`, en el README y en *Acerca de*.
+
+### Pruebas
+
+- Suite nueva `e2e-diseno.test.mjs` (23). Total: 169 de motor, catálogo y build, y 119 en navegador. `PW_CHROMIUM` permite usar un Chrome ya instalado.
+
 ## 2.15.1 · octubre de 2026
 
 - **Herramientas GRC del autor:** Ayuda → Acerca de pasa a ocho herramientas. Se suma **MCP-Shield**, que audita las configuraciones MCP de los asistentes de IA (Claude Desktop, Cursor, VS Code). Sus hallazgos llegan a Rosetta como evidencia por control a través de CTEM-Nexus 1.2.1: cadena de suministro → DES-09/OPE-05, secretos → ACC-06/OPE-14, ficheros → ACC-02/OPE-01 y *tool poisoning* → OPE-01/OPE-10.

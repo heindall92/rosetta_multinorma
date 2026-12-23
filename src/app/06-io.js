@@ -15,7 +15,7 @@ async function saveFile(filename, data) {
   toast(t('tDownloaded', filename));
 }
 const slug = () => (state?.proyecto?.organizacion || state?.proyecto?.nombre || 'rosetta').replace(/\s*\((fictici[oa]|fictitious)\)/i, '').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'rosetta';
-const FNAME = { map: ['mapa_multinorma', 'multi_framework_map'], report: ['informe_multinorma', 'multi_framework_report'], plan: ['plan_accion', 'action_plan'], ctl: ['controles', 'controls'], proj: ['proyecto_rosetta', 'rosetta_project'], backup: ['rosetta_copia', 'rosetta_backup'] };
+const FNAME = { map: ['mapa_multinorma', 'multi_framework_map'], report: ['informe_multinorma', 'multi_framework_report'], plan: ['plan_accion', 'action_plan'], ctl: ['controles', 'controls'], proj: ['proyecto_rosetta', 'rosetta_project'], cal: ['calendario', 'calendar'], backup: ['rosetta_copia', 'rosetta_backup'] };
 const fname = (k, ext, withSlug = true) => `${withSlug ? slug() + '_' : ''}${FNAME[k][LANG() === 'en' ? 1 : 0]}_${today()}.${ext}`;
 const csvCell = (v) => { const x = noFormula(v); return /[",;\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
 const toCsv = (rows) => '﻿' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');

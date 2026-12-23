@@ -14,8 +14,8 @@ test('no quedan directivas y el documento está bien formado', () => {
   assert.ok(!html.includes('<!-- @'));
   assert.match(html, /^<!doctype html>\n<html lang="es" data-theme="light" data-accent="azul">/);
   assert.match(html, /<\/body>\n<\/html>\n?$/);
-  assert.equal((html.match(/<script>/g) || []).length, (html.match(/<\/script>/g) || []).length);
-  assert.equal((html.match(/<script>/g) || []).length, 3);
+  assert.equal((html.match(/<script\b/gi) || []).length, (html.match(/<\/script\b/gi) || []).length);
+  assert.equal((html.match(/<script\b/gi) || []).length, 4); // arranque del tema, datos, motor y aplicación; ninguno externo ni en mayúsculas
   assert.equal((html.match(/<style>/g) || []).length, 1);
 });
 
